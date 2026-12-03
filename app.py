@@ -416,6 +416,7 @@ def api_part():
     if model == '__diag__':
         import sys
         return jsonify({
+            'build': 'diag-v2',
             'python': sys.version,
             'digikey_configured': digikey.is_configured(app),
             'digikey_host': app.config.get('DIGIKEY_HOST'),
