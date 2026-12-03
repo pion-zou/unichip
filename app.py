@@ -412,7 +412,29 @@ def api_part():
     if not model:
         return jsonify({'error': '请输入型号'}), 400
 
-    chip = Chip.query.filter(Chip.model.ilike('%' + model + '%')).first()
+    # 临时诊断入口：/api/part?model=__diag__ 只返回运行环境信息，不查库也不查接口
+    if model == '__diag__':
+        import sys
+        return jsonify({
+            'python': sys.version,
+            'digikey_configured': digikey.is_configured(app),
+            'digikey_host': app.config.get('DIGIKEY_HOST'),
+            'has_client_id': bool(app.config.get('DIGIKEY_CLIENT_ID')),
+            'has_client_secret': bool(app.config.get('DIGIKEY_CLIENT_SECRET')),
+            'db_uri_scheme': (app.config.get('SQLALCHEMY_DATABASE_URI') or '')[:12],
+        })
+
+    try:
+        chip = Chip.query.filter(Chip.model.ilike('%' + model + '%')).first()
+    except Exception as error:
+        app.logger.exception('本地库存查询失败')
+        return jsonify({
+            'error': '库存查询失败',
+            'stage': 'db',
+            'type': type(error).__name__,
+            'detail': str(error)[:300],
+        }), 502
+
     if chip:
         data = chip.to_dict()
         data['source'] = 'local'
@@ -425,7 +447,19 @@ def api_part():
         part = digikey.details(app, model)
     except digikey.DigiKeyError as error:
         app.logger.warning('Digi-Key lookup failed for %s: %s', model, error)
-        return jsonify({'error': '查询服务暂时不可用'}), 502
+        return jsonify({
+            'error': '查询服务暂时不可用',
+            'stage': 'digikey',
+            'detail': str(error)[:300],
+        }), 502
+    except Exception as error:
+        app.logger.exception('Digi-Key 查询异常')
+        return jsonify({
+            'error': '查询异常',
+            'stage': 'digikey-unexpected',
+            'type': type(error).__name__,
+            'detail': str(error)[:300],
+        }), 502
 
     if not part:
         return jsonify({'error': '未查到该型号'}), 404
