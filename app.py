@@ -359,76 +359,13 @@ def _new_reference():
 
 
 def _quote_email_html(quote):
-    rows = (
-        '<tr>'
-        '<td style="border:1px solid #d5dbe2;padding:9px 12px;font-weight:600;">%s</td>'
-        '<td style="border:1px solid #d5dbe2;padding:9px 12px;">%s</td>'
-        '<td align="right" style="border:1px solid #d5dbe2;padding:9px 12px;">%s</td>'
-        '<td align="right" style="border:1px solid #d5dbe2;padding:9px 12px;">%s</td>'
-        '</tr>'
-    ) % (
-        quote.mpn,
-        quote.manufacturer or '-',
-        quote.quantity if quote.quantity else '-',
-        ('%.4f' % quote.target_price) if quote.target_price else '-',
+    """用模板渲染 RFQ 邮件，避免 CSS 里的百分号与字符串格式化冲突。"""
+    from flask import render_template
+    return render_template(
+        'email/quote.html',
+        quote=quote,
+        company_type=dict(COMPANY_TYPES).get(quote.company_type, ''),
     )
-
-    return """<!DOCTYPE html>
-<html><head><meta charset="utf-8"></head>
-<body style="margin:0;padding:24px 12px;background:#f3f5f7;font-family:Arial,Helvetica,sans-serif;color:#222;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
-<tr><td align="center">
-<table role="presentation" width="680" cellpadding="0" cellspacing="0" style="width:680px;max-width:100%;background:#fff;border:1px solid #e1e5ea;">
-<tr><td style="padding:32px 36px;">
-  <h1 style="margin:0 0 4px;font-size:22px;font-weight:600;color:#123F7A;">
-    Request for Quotation <span style="font-weight:400;font-size:15px;color:#8a94a0;">(sent via Unichip)</span>
-  </h1>
-  <div style="height:1px;background:#dfe4ea;margin:18px 0 24px;"></div>
-  <p style="margin:0 0 16px;font-size:14px;line-height:1.7;">Dear Unichip team,</p>
-  <p style="margin:0 0 24px;font-size:14px;line-height:1.7;">
-    Please contact <a href="mailto:%(email)s" style="color:#123F7A;">%(email)s</a>
-    to respond to this request for quotation.
-  </p>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;">
-    <tr>
-      <th align="left" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Part #</th>
-      <th align="left" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Manufacturer</th>
-      <th align="right" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Quantity</th>
-      <th align="right" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Target Price</th>
-    </tr>
-    %(rows)s
-  </table>
-  <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;line-height:1.8;margin-top:22px;">
-    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Email:</td><td>%(email)s</td></tr>
-    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Name:</td><td>%(name)s</td></tr>
-    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Company:</td><td>%(company)s</td></tr>
-    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Company Type:</td><td>%(company_type)s</td></tr>
-    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Phone:</td><td>%(phone)s</td></tr>
-    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Country:</td><td>%(country)s</td></tr>
-    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Message:</td><td>%(message)s</td></tr>
-  </table>
-  <div style="height:1px;background:#dfe4ea;margin:26px 0 14px;"></div>
-  <p style="margin:0;font-size:12px;line-height:1.7;color:#8a94a0;">
-    Reference <strong>%(reference)s</strong> &middot; %(created)s<br>
-    Reply to this email to answer the customer directly.
-  </p>
-</td></tr>
-</table>
-<p style="margin:14px 0 0;font-size:11px;color:#9aa4b2;text-align:center;">unichip.hk</p>
-</td></tr></table>
-</body></html>""" % {
-        'email': quote.email,
-        'name': quote.name,
-        'company': quote.company or '-',
-        'company_type': dict(COMPANY_TYPES).get(quote.company_type, '-'),
-        'phone': quote.phone or '-',
-        'country': quote.country or '-',
-        'message': (quote.message or '-').replace('\n', '<br>'),
-        'reference': quote.reference,
-        'created': quote.created_at.strftime('%Y-%m-%d %H:%M'),
-        'rows': rows,
-    }
-
 
 def send_quote_email(quote):
     """把询价单发到本公司的销售邮箱。"""
@@ -453,7 +390,7 @@ def send_quote_email(quote):
         request.address_type = 1
         request.reply_to_address = False
         request.to_address = ",".join([recipient] + cc_emails)
-        request.subject = 'RFQ via Unichip: %s - %s' % (
+        request.subject = 'RFQ via unichip web: %s - %s' % (
             quote.mpn, quote.company or quote.name
         )
         request.html_body = _quote_email_html(quote)

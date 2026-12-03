@@ -676,6 +676,11 @@
                 return el ? (el.value || '').trim() : '';
             }
 
+            function csrfToken() {
+                var el = document.getElementById('csrf_token');
+                return el ? el.value : '';
+            }
+
             function notice(kind, text) {
                 if (successBox) { successBox.style.display = 'none'; }
                 if (errorBox) { errorBox.style.display = 'none'; }
@@ -835,7 +840,10 @@
                     submit.disabled = true;
                     fetch('/api/quote', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken()
+                        },
                         body: JSON.stringify(payload)
                     })
                         .then(function (response) {
