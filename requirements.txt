@@ -1,7 +1,9 @@
-Flask==2.3.3
+﻿Flask==2.3.3
 Flask-WTF==1.2.1
 Flask-SQLAlchemy==3.1.1
 pg8000==1.31.2
+# scramp 1.5.0 移除了 make_channel_binding，pg8000 1.31.2 仍会调用它 → 连接 Neon 时报 AttributeError
+scramp==1.4.5
 email-validator==2.0.0
 python-dotenv==1.0.0
 alibabacloud-tea-openapi==0.4.2
