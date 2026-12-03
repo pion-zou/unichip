@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 
 <head>
@@ -366,6 +366,71 @@
                             </div>
                         </div>
                     </div>
+                    <!-- 料号资料（Digi-Key）与索取报价 -->
+                    <div class="card shadow mt-4" id="partPanel" style="display: none;">
+                        <div class="card-body">
+                            <h4 class="mb-3" style="color:#123F7A;font-weight:bold;">{{ _('料号资料') }}</h4>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr><th width="110">{{ _('型号') }}</th><td id="partMpn" class="fw-bold">-</td></tr>
+                                    <tr><th>{{ _('制造商') }}</th><td id="partManufacturer">-</td></tr>
+                                    <tr><th>{{ _('类别') }}</th><td id="partCategory">-</td></tr>
+                                    <tr><th>{{ _('封装') }}</th><td id="partPackage">-</td></tr>
+                                    <tr><th>{{ _('状态') }}</th><td id="partStatus">-</td></tr>
+                                </tbody>
+                            </table>
+                            <div id="partParams" class="mb-3"></div>
+                            <a id="partDatasheet" class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="#">{{ _('查看数据手册') }}</a>
+                            <p class="text-muted small mt-3 mb-0">{{ _('料号资料由 Digi-Key 提供，仅供参考，下单前请核对数据手册。') }}</p>
+                            <hr>
+                            <h5 style="color:#123F7A;font-weight:bold;">{{ _('索取报价') }}</h5>
+                            <p class="text-muted small">{{ _('填写后我们会在一个工作日内回复。') }}</p>
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <input class="form-control" id="qMpn" placeholder="{{ _('型号') }}" readonly>
+                                    <input type="hidden" id="qManufacturer">
+                                </div>
+                                <div class="col-md-6">
+                                    <input class="form-control" id="qQuantity" placeholder="{{ _('数量（选填）') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <input class="form-control" id="qTargetPrice" placeholder="{{ _('目标价（选填）') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <input class="form-control" id="qCompany" placeholder="{{ _('公司名称') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <select class="form-select" id="qCompanyType">
+                                        <option value="">{{ _('公司性质（选填）') }}</option>
+                                        <option value="manufacturer">{{ _('制造商') }}</option>
+                                        <option value="trader">{{ _('贸易商') }}</option>
+                                        <option value="design">{{ _('设计 / 研发') }}</option>
+                                        <option value="repair">{{ _('维修') }}</option>
+                                        <option value="other">{{ _('其他') }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <input class="form-control" id="qName" placeholder="{{ _('联系人 *') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <input class="form-control" id="qEmail" placeholder="{{ _('邮箱 *') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <input class="form-control" id="qPhone" placeholder="{{ _('电话（选填）') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <input class="form-control" id="qCountry" placeholder="{{ _('国家 / 地区（选填）') }}">
+                                </div>
+                                <div class="col-12">
+                                    <textarea class="form-control" id="qMessage" rows="3" placeholder="{{ _('补充说明（选填）') }}"></textarea>
+                                </div>
+                            </div>
+                            <button id="quoteSubmit" class="btn mt-3" style="background-color:#123F7A;color:#fff;">
+                                <i class="fas fa-paper-plane"></i> {{ _('提交询价') }}
+                            </button>
+                            <div id="quoteMsg" class="mt-3"></div>
+                        </div>
+                    </div>
                 </section>
             </div>
 
@@ -590,84 +655,212 @@
             return '';
         }
 
-        // 搜索功能
-        document.getElementById('searchForm').addEventListener('submit', function (e) {
-            e.preventDefault();
+                // 搜索功能：先查本地库存，没有就查 Digi-Key 料号资料
+        (function () {
+            var form = document.getElementById('searchForm');
+            if (!form) { return; }
 
-            const modelInput = document.getElementById('model');
-            const model = modelInput.value.trim();
+            var resultBox = document.getElementById('searchResult');
+            var chipBox = document.getElementById('chipDetails');
+            var partPanel = document.getElementById('partPanel');
+            var successBox = document.getElementById('resultSuccess');
+            var errorBox = document.getElementById('resultError');
 
-            if (!model) {
-                showMessage('error', trans.enterModel || '请输入芯片型号');
-                modelInput.focus();
-                return;
+            function fill(id, value) {
+                var el = document.getElementById(id);
+                if (el) { el.textContent = (value === 0 || value) ? value : '-'; }
             }
 
-            // 显示加载状态
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${trans.querying || '查询中...'}`;
-            submitBtn.disabled = true;
+            function read(id) {
+                var el = document.getElementById(id);
+                return el ? (el.value || '').trim() : '';
+            }
 
-            // 发送请求
-            fetch('/search', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': getCSRFToken()
-                },
-                body: `model=${encodeURIComponent(model)}&csrf_token=${getCSRFToken()}`
-            })
-                .then(response => {
-                    if (!response.ok) {
-                        return response.json().then(err => {
-                            throw new Error(err.error || trans.queryFailed || '查询失败');
+            function notice(kind, text) {
+                if (successBox) { successBox.style.display = 'none'; }
+                if (errorBox) { errorBox.style.display = 'none'; }
+                var box = kind === 'success' ? successBox : errorBox;
+                var target = document.getElementById(kind === 'success' ? 'successMessage' : 'errorMessage');
+                if (!box || !target) { return; }
+                target.textContent = text;
+                box.style.display = 'block';
+            }
+
+            function renderPart(part) {
+                fill('partMpn', part.mpn);
+                fill('partManufacturer', part.manufacturer);
+                fill('partCategory', part.category);
+                fill('partPackage', part.package);
+                fill('partStatus', part.status);
+
+                var link = document.getElementById('partDatasheet');
+                if (link) {
+                    if (part.datasheet) { link.href = part.datasheet; link.style.display = 'inline-block'; }
+                    else { link.style.display = 'none'; }
+                }
+
+                var list = document.getElementById('partParams');
+                if (list) {
+                    list.innerHTML = '';
+                    (part.parameters || []).slice(0, 12).forEach(function (item) {
+                        var row = document.createElement('div');
+                        row.className = 'd-flex border-bottom py-1 small';
+                        var name = document.createElement('span');
+                        name.className = 'text-muted';
+                        name.style.minWidth = '150px';
+                        name.textContent = item.name;
+                        var value = document.createElement('span');
+                        value.textContent = item.value;
+                        row.appendChild(name);
+                        row.appendChild(value);
+                        list.appendChild(row);
+                    });
+                }
+
+                var mpn = document.getElementById('qMpn');
+                if (mpn) { mpn.value = part.mpn || ''; }
+                var maker = document.getElementById('qManufacturer');
+                if (maker) { maker.value = part.manufacturer || ''; }
+
+                if (chipBox) { chipBox.style.display = 'none'; }
+                if (partPanel) { partPanel.style.display = 'block'; }
+            }
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                var modelInput = document.getElementById('model');
+                var model = (modelInput.value || '').trim();
+                if (!model) {
+                    notice('error', trans.enterModel || '请输入芯片型号');
+                    modelInput.focus();
+                    return;
+                }
+
+                var button = form.querySelector('button[type="submit"]');
+                var original = button ? button.innerHTML : '';
+                if (button) {
+                    button.disabled = true;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                }
+
+                if (chipBox) { chipBox.style.display = 'none'; }
+
+                fetch('/api/part?model=' + encodeURIComponent(model), { headers: { 'Accept': 'application/json' } })
+                    .then(function (response) {
+                        return response.json().then(function (data) {
+                            return { ok: response.ok, data: data };
                         });
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    if (data.error) {
-                        showMessage('error', data.error);
-                        document.getElementById('chipDetails').style.display = 'none';
-                    } else {
-                        // 显示芯片信息
-                        document.getElementById('chipModel').textContent = data.model || 'N/A';
-                        document.getElementById('chipDescription').textContent = data.description || '{{ _("无描述") }}';
-                        document.getElementById('chipStock').textContent = data.stock || 0;
+                    })
+                    .then(function (result) {
+                        if (resultBox) { resultBox.style.display = 'block'; }
+                        var data = result.data || {};
 
-                        // 显示库存状态
-                        const stockStatus = document.getElementById('stockStatus');
-                        const stock = data.stock || 0;
-                        if (stock > 10) {
-                            stockStatus.innerHTML = `<span class="badge bg-success">${trans.sufficient || '充足'}</span>`;
-                        } else if (stock > 0) {
-                            stockStatus.innerHTML = `<span class="badge bg-warning text-dark">${trans.low || '少量'}</span>`;
-                        } else {
-                            stockStatus.innerHTML = `<span class="badge bg-danger">${trans.outOfStock || '缺货'}</span>`;
+                        if (result.ok && data.source === 'local') {
+                            fill('chipModel', data.model);
+                            fill('chipDescription', data.description);
+                            fill('chipStock', data.stock);
+                            fill('chipPrice', data.price > 0 ? ('¥' + Number(data.price).toFixed(2)) : '价格面议');
+
+                            var badge = document.getElementById('stockStatus');
+                            var stock = data.stock || 0;
+                            if (badge) {
+                                if (stock > 10) { badge.innerHTML = '<span class="badge bg-success">' + (trans.sufficient || '充足') + '</span>'; }
+                                else if (stock > 0) { badge.innerHTML = '<span class="badge bg-warning text-dark">' + (trans.low || '少量') + '</span>'; }
+                                else { badge.innerHTML = '<span class="badge bg-danger">' + (trans.outOfStock || '缺货') + '</span>'; }
+                            }
+                            if (chipBox) { chipBox.style.display = 'block'; }
+                            if (partPanel) { partPanel.style.display = 'none'; }
+                            notice('success', trans.querySuccess || '查询成功！');
+                            return;
                         }
 
-                        // 显示价格
-                        const price = data.price || 0;
-                        document.getElementById('chipPrice').textContent =
-                            price > 0 ? `¥${price.toFixed(2)}` : (trans.negotiable || '价格面议');
+                        if (result.ok && data.source === 'digikey') {
+                            renderPart(data.part || {});
+                            notice('success', '已找到该型号的资料，可在下方继续索取报价。');
+                            return;
+                        }
 
-                        showMessage('success', trans.querySuccess || '查询成功！');
-                        document.getElementById('chipDetails').style.display = 'block';
+                        // 查不到：直接给询价表单，客户不会走到死胡同
+                        var mpn = document.getElementById('qMpn');
+                        if (mpn) { mpn.value = model; }
+                        var maker = document.getElementById('qManufacturer');
+                        if (maker) { maker.value = ''; }
+                        var list = document.getElementById('partParams');
+                        if (list) { list.innerHTML = ''; }
+                        fill('partMpn', model);
+                        fill('partManufacturer', '');
+                        fill('partCategory', '');
+                        fill('partPackage', '');
+                        fill('partStatus', '');
+                        var link = document.getElementById('partDatasheet');
+                        if (link) { link.style.display = 'none'; }
+                        if (partPanel) { partPanel.style.display = 'block'; }
+                        notice('error', data.error || '未查到该型号，可直接索取报价。');
+                    })
+                    .catch(function () {
+                        notice('error', trans.queryFailed || '查询失败，请稍后重试或直接索取报价。');
+                    })
+                    .then(function () {
+                        if (button) {
+                            button.disabled = false;
+                            button.innerHTML = original;
+                        }
+                    });
+            });
+
+            var submit = document.getElementById('quoteSubmit');
+            if (submit) {
+                submit.addEventListener('click', function () {
+                    var payload = {
+                        mpn: read('qMpn'),
+                        manufacturer: read('qManufacturer'),
+                        quantity: read('qQuantity'),
+                        target_price: read('qTargetPrice'),
+                        company: read('qCompany'),
+                        company_type: read('qCompanyType'),
+                        name: read('qName'),
+                        email: read('qEmail'),
+                        phone: read('qPhone'),
+                        country: read('qCountry'),
+                        message: read('qMessage')
+                    };
+
+                    var box = document.getElementById('quoteMsg');
+                    if (!payload.mpn || !payload.name || !payload.email) {
+                        if (box) { box.innerHTML = '<div class="alert alert-warning mb-0">请填写型号、联系人和邮箱。</div>'; }
+                        return;
                     }
-                    document.getElementById('searchResult').style.display = 'block';
-                })
-                .catch(error => {
-                    showMessage('error', error.message || trans.queryFailed || '查询失败，请重试');
-                    console.error('Search Error:', error);
-                })
-                .finally(() => {
-                    submitBtn.innerHTML = originalText;
-                    submitBtn.disabled = false;
-                });
-        });
 
-        // 联系表单
+                    submit.disabled = true;
+                    fetch('/api/quote', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    })
+                        .then(function (response) {
+                            return response.json().then(function (data) {
+                                return { ok: response.ok, data: data };
+                            });
+                        })
+                        .then(function (result) {
+                            if (!box) { return; }
+                            if (result.ok) {
+                                box.innerHTML = '<div class="alert alert-success mb-0">询价已收到，编号：<strong>' +
+                                    result.data.reference + '</strong>。我们会尽快回复。</div>';
+                            } else {
+                                box.innerHTML = '<div class="alert alert-danger mb-0">' +
+                                    (result.data.error || '提交失败，请稍后重试。') + '</div>';
+                            }
+                        })
+                        .catch(function () {
+                            if (box) { box.innerHTML = '<div class="alert alert-danger mb-0">提交失败，请稍后重试。</div>'; }
+                        })
+                        .then(function () { submit.disabled = false; });
+                });
+            }
+        })();
+// 联系表单
         document.getElementById('contactForm').addEventListener('submit', function (e) {
             e.preventDefault();
 

@@ -1,4 +1,4 @@
-import os
+﻿import os
 from dotenv import load_dotenv
 from urllib.parse import urlparse, urlunparse, parse_qs, urlencode
 
@@ -112,3 +112,10 @@ class Config:
     ALIYUN_FROM_ALIAS = os.environ.get('ALIYUN_FROM_ALIAS', 'Unichip客户系统')
     # 邮件标签（可选，用于分类统计）
     ALIYUN_TAG_NAME = 'website_contact'
+
+    # ====== Digi-Key 产品资料 API（Unichip 自己的应用，与任何第三方无关）======
+    DIGIKEY_CLIENT_ID = os.environ.get('DIGIKEY_CLIENT_ID', '')
+    DIGIKEY_CLIENT_SECRET = os.environ.get('DIGIKEY_CLIENT_SECRET', '')
+    DIGIKEY_CUSTOMER_ID = os.environ.get('DIGIKEY_CUSTOMER_ID', '')
+    DIGIKEY_HOST = os.environ.get('DIGIKEY_HOST', 'https://api.digikey.com')
+    DIGIKEY_TIMEOUT = float(os.environ.get('DIGIKEY_TIMEOUT', '8'))

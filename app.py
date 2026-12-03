@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 
 # 修复路径问题
@@ -14,6 +14,8 @@ from flask_wtf.csrf import CSRFProtect, CSRFError
 from wtforms import StringField, IntegerField, TextAreaField, PasswordField, EmailField, FloatField
 from wtforms.validators import DataRequired, Email, NumberRange
 from flask_babel import Babel, gettext as _
+
+import digikey  # 本项目的 Digi-Key 客户端（独立应用，与第三方无关）
 
 app = Flask(__name__)
 
@@ -123,6 +125,50 @@ class Contact(db.Model):
     message = db.Column(db.Text)
     timestamp = db.Column(db.DateTime, index=True, default=datetime.utcnow)
 
+
+class QuoteRequest(db.Model):
+    """客户在首页查到料号后直接索取的报价单。"""
+    id = db.Column(db.Integer, primary_key=True)
+    reference = db.Column(db.String(32), unique=True, nullable=False)
+    mpn = db.Column(db.String(120), nullable=False)
+    manufacturer = db.Column(db.String(120))
+    quantity = db.Column(db.Integer)
+    target_price = db.Column(db.Float)
+    company = db.Column(db.String(120))
+    company_type = db.Column(db.String(30))
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(120), nullable=False)
+    phone = db.Column(db.String(40))
+    country = db.Column(db.String(80))
+    message = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, index=True, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'reference': self.reference,
+            'mpn': self.mpn,
+            'manufacturer': self.manufacturer,
+            'quantity': self.quantity,
+            'target_price': self.target_price,
+            'company': self.company,
+            'company_type': self.company_type,
+            'name': self.name,
+            'email': self.email,
+            'phone': self.phone,
+            'country': self.country,
+            'message': self.message,
+            'created_at': self.created_at.strftime('%Y-%m-%d %H:%M') if self.created_at else None,
+        }
+
+
+COMPANY_TYPES = [
+    ('manufacturer', 'Manufacturer'),
+    ('trader', 'Trader'),
+    ('design', 'Design / R&D'),
+    ('repair', 'Repair'),
+    ('other', 'Other'),
+]
 
 class Setting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -302,6 +348,215 @@ def send_contact_email(contact):
         print(f"[阿里云邮件推送] 邮件发送失败: {str(e)}")
         return True
 
+
+# ---------------------------------------------------------------------------
+# 料号查询 + 索取报价
+# ---------------------------------------------------------------------------
+
+def _new_reference():
+    import uuid
+    return 'RFQ-%s-%s' % (datetime.utcnow().strftime('%y%m%d'), uuid.uuid4().hex[:4].upper())
+
+
+def _quote_email_html(quote):
+    rows = (
+        '<tr>'
+        '<td style="border:1px solid #d5dbe2;padding:9px 12px;font-weight:600;">%s</td>'
+        '<td style="border:1px solid #d5dbe2;padding:9px 12px;">%s</td>'
+        '<td align="right" style="border:1px solid #d5dbe2;padding:9px 12px;">%s</td>'
+        '<td align="right" style="border:1px solid #d5dbe2;padding:9px 12px;">%s</td>'
+        '</tr>'
+    ) % (
+        quote.mpn,
+        quote.manufacturer or '-',
+        quote.quantity if quote.quantity else '-',
+        ('%.4f' % quote.target_price) if quote.target_price else '-',
+    )
+
+    return """<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:24px 12px;background:#f3f5f7;font-family:Arial,Helvetica,sans-serif;color:#222;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+<tr><td align="center">
+<table role="presentation" width="680" cellpadding="0" cellspacing="0" style="width:680px;max-width:100%;background:#fff;border:1px solid #e1e5ea;">
+<tr><td style="padding:32px 36px;">
+  <h1 style="margin:0 0 4px;font-size:22px;font-weight:600;color:#123F7A;">
+    Request for Quotation <span style="font-weight:400;font-size:15px;color:#8a94a0;">(sent via Unichip)</span>
+  </h1>
+  <div style="height:1px;background:#dfe4ea;margin:18px 0 24px;"></div>
+  <p style="margin:0 0 16px;font-size:14px;line-height:1.7;">Dear Unichip team,</p>
+  <p style="margin:0 0 24px;font-size:14px;line-height:1.7;">
+    Please contact <a href="mailto:%(email)s" style="color:#123F7A;">%(email)s</a>
+    to respond to this request for quotation.
+  </p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;">
+    <tr>
+      <th align="left" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Part #</th>
+      <th align="left" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Manufacturer</th>
+      <th align="right" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Quantity</th>
+      <th align="right" style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;">Target Price</th>
+    </tr>
+    %(rows)s
+  </table>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;line-height:1.8;margin-top:22px;">
+    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Email:</td><td>%(email)s</td></tr>
+    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Name:</td><td>%(name)s</td></tr>
+    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Company:</td><td>%(company)s</td></tr>
+    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Company Type:</td><td>%(company_type)s</td></tr>
+    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Phone:</td><td>%(phone)s</td></tr>
+    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Country:</td><td>%(country)s</td></tr>
+    <tr><td align="right" style="padding:2px 12px 2px 0;color:#6b7480;">Message:</td><td>%(message)s</td></tr>
+  </table>
+  <div style="height:1px;background:#dfe4ea;margin:26px 0 14px;"></div>
+  <p style="margin:0;font-size:12px;line-height:1.7;color:#8a94a0;">
+    Reference <strong>%(reference)s</strong> &middot; %(created)s<br>
+    Reply to this email to answer the customer directly.
+  </p>
+</td></tr>
+</table>
+<p style="margin:14px 0 0;font-size:11px;color:#9aa4b2;text-align:center;">unichip.hk</p>
+</td></tr></table>
+</body></html>""" % {
+        'email': quote.email,
+        'name': quote.name,
+        'company': quote.company or '-',
+        'company_type': dict(COMPANY_TYPES).get(quote.company_type, '-'),
+        'phone': quote.phone or '-',
+        'country': quote.country or '-',
+        'message': (quote.message or '-').replace('\n', '<br>'),
+        'reference': quote.reference,
+        'created': quote.created_at.strftime('%Y-%m-%d %H:%M'),
+        'rows': rows,
+    }
+
+
+def send_quote_email(quote):
+    """把询价单发到本公司的销售邮箱。"""
+    from alibabacloud_tea_openapi import models as open_api_models
+    from alibabacloud_dm20151123 import client as dm_client
+    from alibabacloud_dm20151123 import models as dm_models
+    from alibabacloud_tea_util import models as util_models
+
+    recipient = get_email_recipient()
+    cc_emails = get_email_cc_list()
+
+    try:
+        config = open_api_models.Config(
+            access_key_id=app.config['ALIYUN_ACCESS_KEY_ID'],
+            access_key_secret=app.config['ALIYUN_ACCESS_KEY_SECRET'],
+        )
+        config.endpoint = 'dm.aliyuncs.com'
+        client = dm_client.Client(config)
+
+        request = dm_models.SingleSendMailRequest()
+        request.account_name = app.config['ALIYUN_ACCOUNT_NAME']
+        request.address_type = 1
+        request.reply_to_address = False
+        request.to_address = ",".join([recipient] + cc_emails)
+        request.subject = 'RFQ via Unichip: %s - %s' % (
+            quote.mpn, quote.company or quote.name
+        )
+        request.html_body = _quote_email_html(quote)
+        request.from_alias = app.config.get('ALIYUN_FROM_ALIAS', '')
+
+        runtime = util_models.RuntimeOptions()
+        response = client.single_send_mail_with_options(request, runtime)
+        print('[报价邮件] 已发送，RequestId: %s' % response.body.request_id)
+        return True
+    except Exception as error:
+        print('[报价邮件] 发送失败: %s' % error)
+        return False
+
+
+@app.route('/api/part')
+def api_part():
+    """按料号查资料：本地库存优先，其次 Digi-Key。"""
+    model = request.args.get('model', '').strip()[:120]
+    if not model:
+        return jsonify({'error': '请输入型号'}), 400
+
+    chip = Chip.query.filter(Chip.model.ilike('%' + model + '%')).first()
+    if chip:
+        data = chip.to_dict()
+        data['source'] = 'local'
+        return jsonify(data)
+
+    if not digikey.is_configured(app):
+        return jsonify({'error': '查询服务暂未配置'}), 503
+
+    try:
+        part = digikey.details(app, model)
+    except digikey.DigiKeyError as error:
+        app.logger.warning('Digi-Key lookup failed for %s: %s', model, error)
+        return jsonify({'error': '查询服务暂时不可用'}), 502
+
+    if not part:
+        return jsonify({'error': '未查到该型号'}), 404
+
+    return jsonify({'source': 'digikey', 'part': part})
+
+
+@app.route('/api/quote', methods=['POST'])
+def api_quote():
+    """接收询价：写库 + 发内部提醒邮件。"""
+    data = request.get_json(silent=True) or request.form
+
+    mpn = (data.get('mpn') or '').strip()[:120]
+    name = (data.get('name') or '').strip()[:100]
+    email = (data.get('email') or '').strip()[:120]
+
+    if not mpn or not name or not email:
+        return jsonify({'error': '型号、姓名、邮箱为必填'}), 400
+    if '@' not in email or '.' not in email.split('@')[-1]:
+        return jsonify({'error': '邮箱格式不正确'}), 400
+
+    quantity = None
+    raw_quantity = (str(data.get('quantity') or '')).strip()
+    if raw_quantity.isdigit() and int(raw_quantity) > 0:
+        quantity = int(raw_quantity)
+
+    target_price = None
+    raw_price = str(data.get('target_price') or '').strip()
+    if raw_price:
+        cleaned = raw_price
+        for token in ('$', 'USD', 'RMB', 'CNY', 'HKD', 'US'):
+            cleaned = cleaned.replace(token, '')
+        cleaned = cleaned.replace(',', '').strip()
+        try:
+            target_price = float(cleaned)
+            if target_price < 0:
+                target_price = None
+        except ValueError:
+            target_price = None
+
+    company_type = (data.get('company_type') or '').strip()
+    if company_type not in dict(COMPANY_TYPES):
+        company_type = ''
+
+    quote = QuoteRequest(
+        reference=_new_reference(),
+        mpn=mpn,
+        manufacturer=(data.get('manufacturer') or '').strip()[:120],
+        quantity=quantity,
+        target_price=target_price,
+        company=(data.get('company') or '').strip()[:120],
+        company_type=company_type,
+        name=name,
+        email=email,
+        phone=(data.get('phone') or '').strip()[:40],
+        country=(data.get('country') or '').strip()[:80],
+        message=(data.get('message') or '').strip(),
+    )
+
+    db.session.add(quote)
+    db.session.commit()
+
+    try:
+        send_quote_email(quote)
+    except Exception as error:
+        app.logger.exception('Quote %s saved but the email failed: %s', quote.reference, error)
+
+    return jsonify({'ok': True, 'reference': quote.reference})
 
 # CSRF错误处理
 @app.errorhandler(CSRFError)
