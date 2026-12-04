@@ -170,8 +170,10 @@ def details(app, mpn):
     if not results:
         return None
 
+    # Only an exact part number counts: keyword search is fuzzy, so returning
+    # the first hit would show an unrelated part for any nonsense input.
     wanted = mpn.strip().upper()
     for candidate in results:
         if candidate['mpn'].strip().upper() == wanted:
             return candidate
-    return results[0]
+    return None
