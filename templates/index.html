@@ -205,10 +205,18 @@
             cursor: pointer;
         }
 
-        .popular-item:hover {
+        .popular-item,
+        a.popular-item {
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .popular-item:hover,
+        a.popular-item:hover {
             background: #123F7A;
             color: #fff;
             border-color: #123F7A;
+            text-decoration: none;
         }
 
         @media (max-width: 1199.98px) {
@@ -408,11 +416,11 @@
 
                             <div class="popular-parts">
                                 <span class="popular-label">{{ _('热门型号') }}</span>
-                                <button type="button" class="popular-item" data-model="STM32F401CCU6">STM32F401CCU6</button>
-                                <button type="button" class="popular-item" data-model="LM358DR">LM358DR</button>
-                                <button type="button" class="popular-item" data-model="TPS5430DDA">TPS5430DDA</button>
-                                <button type="button" class="popular-item" data-model="ADXL345BCCZ">ADXL345BCCZ</button>
-                                <button type="button" class="popular-item" data-model="ATmega328P-PU">ATmega328P-PU</button>
+                                <a class="popular-item" href="/part/STM32F401CCU6">STM32F401CCU6</a>
+                                <a class="popular-item" href="/part/LM358DR">LM358DR</a>
+                                <a class="popular-item" href="/part/TPS5430DDA">TPS5430DDA</a>
+                                <a class="popular-item" href="/part/ADXL345BCCZ">ADXL345BCCZ</a>
+                                <a class="popular-item" href="/part/ATmega328P-PU">ATmega328P-PU</a>
                             </div>
 
                             <!-- 查询结果区域 -->
@@ -802,16 +810,23 @@
             if (!form) { return; }
 
             // 搜索直接进详情页：料号资料与询价表单都在那一页
+            function goToPart(value) {
+                value = (value || '').trim();
+                var field = document.getElementById('model');
+                if (!value) {
+                    if (field) { field.focus(); }
+                    return;
+                }
+                if (field) { field.value = value; }
+                window.location.href = '/part/' + encodeURIComponent(value);
+            }
+
             form.addEventListener('submit', function (event) {
                 event.preventDefault();
                 var field = document.getElementById('model');
-                var value = field ? field.value.trim() : '';
-                if (!value) {
-                    field && field.focus();
-                    return;
-                }
-                window.location.href = '/part/' + encodeURIComponent(value);
+                goToPart(field ? field.value : '');
             });
+
             return;
 
             var resultBox = document.getElementById('searchResult');
