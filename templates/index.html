@@ -138,6 +138,96 @@
             background-color: rgba(52, 58, 64, 0.95);
         }
     </style>
+    <style>
+        /* 搜索卡片：窄屏不再被挤成一字一行 */
+        .search-col {
+            padding-left: 0;
+        }
+
+        .search-col .card {
+            height: auto;
+        }
+
+        .search-title {
+            white-space: normal;
+        }
+
+        .search-intro {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        @media (min-width: 992px) {
+            .search-col {
+                padding-left: 10%;
+            }
+
+            .search-col .card {
+                height: 100%;
+            }
+        }
+
+        .search-col .card,
+        .search-col .card-body,
+        .search-col .card-header {
+            background-color: #ffffff;
+        }
+
+        .carousel-col {
+            margin-top: 0;
+        }
+
+        @media (max-width: 991.98px) {
+            .search-col {
+                margin-bottom: 1.5rem;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .search-intro {
+                text-align: left !important;
+                padding-left: 0 !important;
+                width: 100%;
+            }
+
+            /* 窄屏时卡片头部是竖向 flex，align-items-start 会让文字按最长行撑开，
+               导致整页横向溢出。强制拉伸到卡片宽度。 */
+            .search-col .card-header .d-flex {
+                align-items: stretch !important;
+            }
+
+            .search-title {
+                width: 100%;
+            }
+
+            .carousel-col {
+                margin-top: 0 !important;
+                padding: 0 1rem;
+            }
+
+            .carousel-col .carousel,
+            .carousel-col .carousel-inner,
+            .carousel-col .carousel-item {
+                height: 320px !important;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .carousel-col {
+                margin-top: -3rem;
+            }
+
+            /* 宽屏时标题保持一行，由右侧说明文字去换行 */
+            .search-title {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
+
+            .search-intro {
+                flex: 1 1 auto;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -239,20 +329,20 @@
         </div> -->
 
         <!-- 搜索和轮播图部分 -->
-        <div class="row mb-5 align-items-stretch">
+        <div class="row mb-5 align-items-stretch mx-0">
             <!-- 库存查询（左侧） -->
-            <div class="col-md-6" style="padding-left: 10%;">
+            <div class="col-lg-6 search-col">
                 <section id="search">
                     <div class="card shadow h-100">
                         <div class="card-header bg-transparent">
                             <div
-                                class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
-                                <div class="mb-2 mb-md-0 me-3" style="white-space: nowrap;">
+                                class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center">
+                                <div class="search-title mb-2 mb-lg-0 me-lg-3">
                                     <h2 class="mb-0" style="color: #123F7A; font-weight: bold;">
                                         {{ _('WHAT WE DO') }}
                                     </h2>
                                 </div>
-                                <div class="text-sm text-dark flex-grow-1 p-2"
+                                <div class="text-sm text-dark flex-grow-1 search-intro p-2"
                                     style="font-weight: bold; text-align: center; font-size: 1.1rem;">
                                     {{ _('Integrate high-quality global sources from Asia, Europe and North America,
                                     accurately match you with the best price—save time and money!') }}
@@ -435,7 +525,7 @@
             </div>
 
             <!-- 轮播图（右侧） -->
-            <div class="col-md-6 pe-0" style="margin-top: -3rem;">
+            <div class="col-lg-6 pe-0 carousel-col">
                 <div id="carouselExampleIndicators" class="carousel slide carousel-fade w-100 h-100"
                     data-bs-ride="carousel" data-bs-interval="3000">
                     <div class="carousel-indicators">
