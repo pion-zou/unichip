@@ -1,4 +1,5 @@
 import hmac
+import time
 import os
 import sys
 
@@ -293,6 +294,57 @@ def get_email_cc_list():
         return []
 
 
+# ---------------------------------------------------------------- 反垃圾
+# 三层过滤：蜜罐字段 / 最短填写时间 / 同 IP 频率限制。三者都不打扰真实客户。
+
+FORM_MIN_FILL_SECONDS = 3
+RATE_WINDOW_SECONDS = 600
+RATE_MAX = {'contact': 3, 'quote': 5}
+_rate_hits = {}
+
+
+def _client_ip():
+    forwarded = request.headers.get('X-Forwarded-For', '')
+    if forwarded:
+        return forwarded.split(',')[0].strip()
+    return request.remote_addr or ''
+
+
+def _rate_exceeded(bucket):
+    key = (bucket, _client_ip())
+    now = time.time()
+    hits = [stamp for stamp in _rate_hits.get(key, []) if now - stamp < RATE_WINDOW_SECONDS]
+    _rate_hits[key] = hits
+    return len(hits) >= RATE_MAX.get(bucket, 3)
+
+
+def _record_hit(bucket):
+    if len(_rate_hits) > 5000:      # 防止内存无限增长
+        _rate_hits.clear()
+    _rate_hits.setdefault((bucket, _client_ip()), []).append(time.time())
+
+
+def _mark_form_start(name):
+    session['form_started_%s' % name] = time.time()
+
+
+def _too_fast(name):
+    """人类填完表单至少需要几秒；机器人在毫秒级就提交了。"""
+    started = session.pop('form_started_%s' % name, None)
+    if not started:
+        return False
+    try:
+        return (time.time() - float(started)) < FORM_MIN_FILL_SECONDS
+    except (TypeError, ValueError):
+        return False
+
+
+def _is_bot(payload):
+    """蜜罐：真人看不见的字段，机器人会填。"""
+    value = payload.get('website') or payload.get('company_website') or ''
+    return bool(str(value).strip())
+
+
 # 发送联系邮件
 def send_contact_email(contact):
     """
@@ -452,6 +504,8 @@ def part_detail(mpn):
         except digikey.DigiKeyError as error:
             app.logger.warning('Digi-Key lookup failed for %s: %s', mpn, error)
 
+    _mark_form_start('quote')
+
     return render_template(
         'part.html',
         query=mpn,
@@ -530,6 +584,16 @@ def api_quote():
     """接收询价：写库 + 发内部提醒邮件。"""
     data = request.get_json(silent=True) or request.form
 
+    # 反垃圾：蜜罐命中就当作成功，不给机器人任何反馈信号
+    if _is_bot(data):
+        return jsonify({'ok': True, 'reference': 'RFQ-PENDING'})
+
+    if _too_fast('quote'):
+        return jsonify({'error': '提交过快，请稍后重试'}), 429
+
+    if _rate_exceeded('quote'):
+        return jsonify({'error': '提交过于频繁，请稍后再试'}), 429
+
     mpn = (data.get('mpn') or '').strip()[:120]
     name = (data.get('name') or '').strip()[:100]
     email = (data.get('email') or '').strip()[:120]
@@ -579,6 +643,7 @@ def api_quote():
 
     db.session.add(quote)
     db.session.commit()
+    _record_hit('quote')
 
     try:
         send_quote_email(quote)
@@ -635,6 +700,7 @@ def quality_control():
 def contact_page():  # 注意：原已有/contact POST路由，这里用GET渲染页面，避免冲突
     search_form = SearchForm()
     contact_form = ContactForm()
+    _mark_form_start('contact')
     return render_template('contact.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
 
 
@@ -675,6 +741,15 @@ def search():
 @app.route('/contact', methods=['POST'])
 def contact():
     # 对于联系表单，我们稍微宽松一点，允许不带CSRF的提交
+    # 反垃圾：蜜罐 / 最短填写时间 / 同 IP 频率限制
+    payload = request.get_json(silent=True) if request.is_json else request.form
+    if payload and _is_bot(payload):
+        return jsonify({'message': '信息已提交，我们会尽快联系您'})
+    if _too_fast('contact'):
+        return jsonify({'error': '提交过快，请稍后重试'}), 429
+    if _rate_exceeded('contact'):
+        return jsonify({'error': '提交过于频繁，请稍后再试'}), 429
+
     try:
         if request.is_json:
             data = request.get_json()
@@ -711,6 +786,7 @@ def contact():
 
         db.session.add(contact_record)
         db.session.commit()
+        _record_hit('contact')
 
         # 尝试发送邮件
         send_contact_email(contact_record)
