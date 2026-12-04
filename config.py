@@ -1,4 +1,4 @@
-﻿import os
+import os
 from dotenv import load_dotenv
 from urllib.parse import urlparse, urlunparse, parse_qs, urlencode
 

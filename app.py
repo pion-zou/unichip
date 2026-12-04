@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sys
 
 # 修复路径问题
