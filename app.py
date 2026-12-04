@@ -426,6 +426,39 @@ def send_quote_email(quote):
     return ok
 
 
+@app.route('/part/<path:mpn>')
+def part_detail(mpn):
+    """料号详情页：型号、制造商、参数、相似物料，底部直接索取报价。"""
+    mpn = (mpn or '').strip()[:120]
+    if not mpn:
+        return redirect(url_for('index'))
+
+    chip = None
+    try:
+        chip = Chip.query.filter(Chip.model.ilike(mpn)).first()
+    except Exception:
+        app.logger.exception('本地库存查询失败')
+
+    part = None
+    related = []
+    if digikey.is_configured(app):
+        try:
+            part = digikey.details(app, mpn)
+            if part:
+                related = digikey.related(app, part)
+        except digikey.DigiKeyError as error:
+            app.logger.warning('Digi-Key lookup failed for %s: %s', mpn, error)
+
+    return render_template(
+        'part.html',
+        query=mpn,
+        chip=chip,
+        part=part,
+        related=related,
+        company_types=COMPANY_TYPES,
+    )
+
+
 @app.route('/api/part')
 def api_part():
     """按料号查资料：本地库存优先，其次 Digi-Key。"""

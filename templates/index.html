@@ -801,6 +801,19 @@
             var form = document.getElementById('searchForm');
             if (!form) { return; }
 
+            // 搜索直接进详情页：料号资料与询价表单都在那一页
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var field = document.getElementById('model');
+                var value = field ? field.value.trim() : '';
+                if (!value) {
+                    field && field.focus();
+                    return;
+                }
+                window.location.href = '/part/' + encodeURIComponent(value);
+            });
+            return;
+
             var resultBox = document.getElementById('searchResult');
             var chipBox = document.getElementById('chipDetails');
             var partPanel = document.getElementById('partPanel');

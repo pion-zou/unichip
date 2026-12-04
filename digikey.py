@@ -185,3 +185,60 @@ def details(app, mpn):
                 return candidate
 
     return None
+
+
+def _substitute_summary(item):
+    """A row of the substitutions endpoint: identity only, no specs."""
+    return {
+        'mpn': (item.get('ManufacturerProductNumber') or '').strip(),
+        'manufacturer': (item.get('Manufacturer') or {}).get('Name', ''),
+        'description': item.get('Description') or '',
+        'category': '',
+        'package': '',
+        'status': '',
+    }
+
+
+def related(app, part, limit=6):
+    """Parts worth showing under "similar parts".
+
+    Digi-Key's own substitute list first, then a search on the base part number
+    so the table can also show category and package.
+    """
+    mpn = (part.get('mpn') or '').strip()
+    if not mpn:
+        return []
+
+    seen = {mpn.upper()}
+    collected = []
+
+    def add(item):
+        key = (item.get('mpn') or '').strip().upper()
+        if not key or key in seen:
+            return False
+        seen.add(key)
+        collected.append(item)
+        return len(collected) >= limit
+
+    try:
+        body = _request(
+            app,
+            '/products/v4/search/%s/substitutions' % urllib.parse.quote(mpn),
+        )
+        for item in body.get('ProductSubstitutes') or []:
+            if add(_substitute_summary(item)):
+                return collected
+    except DigiKeyError:
+        pass
+
+    base = part.get('base') or mpn
+    try:
+        for item in search(app, base, limit=25):
+            if item['category'] and part['category'] and item['category'] != part['category']:
+                continue
+            if add(item):
+                break
+    except DigiKeyError:
+        pass
+
+    return collected
