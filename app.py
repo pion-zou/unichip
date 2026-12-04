@@ -1,3 +1,4 @@
+import hmac
 import os
 import sys
 
@@ -689,7 +690,10 @@ def admin_login():
     form = LoginForm()
     if form.validate_on_submit():
         # 简单的硬编码认证，实际应用中应使用更安全的方式
-        if form.username.data == 'admin' and form.password.data == 'admin123':
+        expected_user = os.environ.get('ADMIN_USERNAME', 'admin')
+        expected_pass = os.environ.get('ADMIN_PASSWORD', 'admin123')
+        if (hmac.compare_digest(form.username.data or '', expected_user)
+                and hmac.compare_digest(form.password.data or '', expected_pass)):
             session['admin_logged_in'] = True
             return redirect(url_for('admin_dashboard'))
         else:
