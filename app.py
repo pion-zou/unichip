@@ -511,12 +511,8 @@ def part_detail(mpn):
     if not mpn:
         return redirect(url_for('index'))
 
-    chip = None
-    try:
-        chip = Chip.query.filter(Chip.model.ilike(mpn)).first()
-    except Exception:
-        app.logger.exception('本地库存查询失败')
-
+    # 只用 Digi-Key 的数据；原来「先查自家库存」的逻辑已移除，
+    # 避免同一页面出现两套来源让客户困惑。
     part = None
     related = []
     if digikey.is_configured(app):
@@ -532,7 +528,6 @@ def part_detail(mpn):
     return render_template(
         'part.html',
         query=mpn,
-        chip=chip,
         part=part,
         related=related,
         company_types=COMPANY_TYPES,
@@ -559,22 +554,7 @@ def api_part():
             'db_uri_scheme': (app.config.get('SQLALCHEMY_DATABASE_URI') or '')[:12],
         })
 
-    try:
-        chip = Chip.query.filter(Chip.model.ilike('%' + model + '%')).first()
-    except Exception as error:
-        app.logger.exception('本地库存查询失败')
-        return jsonify({
-            'error': '库存查询失败',
-            'stage': 'db',
-            'type': type(error).__name__,
-            'detail': str(error)[:300],
-        }), 502
-
-    if chip:
-        data = chip.to_dict()
-        data['source'] = 'local'
-        return jsonify(data)
-
+    # 只用 Digi-Key：自家库存查询已下线，避免两套数据源互相矛盾
     if not digikey.is_configured(app):
         return jsonify({'error': '查询服务暂未配置'}), 503
 

@@ -188,13 +188,7 @@
                             <dt>{{ _('Series') }}</dt><dd>{{ part.series if part and part.series else '—' }}</dd>
                             <dt>{{ _('Lifecycle') }}</dt><dd>{{ part.status if part and part.status else '—' }}</dd>
                         </dl>
-                        {% if chip %}
-                        <hr>
-                        <p class="mb-1 small text-muted">{{ _('Stock in our system') }}</p>
-                        <p class="mb-0 fw-bold">{{ chip.stock }} &nbsp;·&nbsp;
-                            {% if chip.price %}{{ '¥%.2f'|format(chip.price) }}{% else %}{{ _('Price on request') }}{% endif %}
-                        </p>
-                        {% endif %}
+
                     </div>
                 </div>
             </div>
