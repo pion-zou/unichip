@@ -429,7 +429,10 @@ def send_quote_email(quote):
 @app.route('/part/<path:mpn>')
 def part_detail(mpn):
     """料号详情页：型号、制造商、参数、相似物料，底部直接索取报价。"""
-    mpn = (mpn or '').strip()[:120]
+    # Vercel 的 Python 运行时不会解码路径里的 %2B / %2F，
+    # 带 + 或 / 的料号（MAX30132CWA+T、LM358MX/NOPB）会原样带进来。
+    from urllib.parse import unquote
+    mpn = unquote((mpn or '').strip())[:120]
     if not mpn:
         return redirect(url_for('index'))
 
