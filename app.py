@@ -172,6 +172,17 @@ COMPANY_TYPES = [
     ('other', 'Other'),
 ]
 
+class EmailEvent(db.Model):
+    """每次发信的记录，方便排查「为什么没收到」。"""
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(40), index=True)
+    to_address = db.Column(db.String(120))
+    subject = db.Column(db.String(200))
+    ok = db.Column(db.Boolean, default=False)
+    detail = db.Column(db.String(500))
+    created_at = db.Column(db.DateTime, index=True, default=datetime.utcnow)
+
+
 class Setting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     key = db.Column(db.String(50), unique=True, nullable=False)
@@ -347,64 +358,18 @@ def _is_bot(payload):
 
 # 发送联系邮件
 def send_contact_email(contact):
-    """
-    使用阿里云邮件推送 API 发送联系表单邮件，包含抄送功能
-    """
-    from alibabacloud_tea_openapi import models as open_api_models
-    from alibabacloud_dm20151123 import client as dm_client
-    from alibabacloud_dm20151123 import models as dm_models
-    from alibabacloud_tea_util import models as util_models
-    import json
+    """联系留言：主收件人与每个抄送分别发送。"""
+    subject = '芯片查询 - 来自 %s 的 %s' % (contact.company or '-', contact.name or '-')
+    stamp = contact.timestamp.strftime('%Y-%m-%d %H:%M:%S') if contact.timestamp else ''
+    html_body = (
+        '新的联系信息：<br><br>'
+        '公司名: %s<br>姓名: %s<br>邮箱: %s<br>电话: %s<br>留言: %s<br>提交时间: %s'
+        % (contact.company, contact.name, contact.email, contact.phone,
+           contact.message, stamp)
+    )
+    return _deliver(subject, html_body, 'contact',
+                    get_email_recipient(), get_email_cc_list())
 
-    recipient = get_email_recipient()
-    cc_emails = get_email_cc_list()
-
-    subject = f'芯片查询 - 来自 {contact.company} 的 {contact.name}'
-    html_body = f""" 新的联系信息：<br>
-
-公司名: {contact.company}<br>
-姓名: {contact.name}<br>
-邮箱: {contact.email}<br>
-电话: {contact.phone}<br>
-留言: {contact.message}<br>
-提交时间: {contact.timestamp.strftime('%Y-%m-%d %H:%M:%S')}
-"""
-
-    try:
-        config = open_api_models.Config(
-            access_key_id=app.config['ALIYUN_ACCESS_KEY_ID'],
-            access_key_secret=app.config['ALIYUN_ACCESS_KEY_SECRET'],
-        )
-        config.endpoint = 'dm.aliyuncs.com'
-        client = dm_client.Client(config)
-
-        request = dm_models.SingleSendMailRequest()
-        request.account_name = app.config['ALIYUN_ACCOUNT_NAME']
-        request.address_type = 1
-        request.reply_to_address = False
-
-        # 构建收件人列表：主收件人 + 抄送邮箱
-        to_address_list = [recipient] + cc_emails
-        request.to_address = ",".join(to_address_list)  # 用逗号分隔多个收件人
-
-        request.subject = subject
-        request.html_body = html_body
-        request.from_alias = app.config.get('ALIYUN_FROM_ALIAS', '')
-
-        runtime = util_models.RuntimeOptions()
-        response = client.single_send_mail_with_options(request, runtime)
-
-        print(f"[阿里云邮件推送] 邮件发送成功！收件人: {len(to_address_list)}个，RequestId: {response.body.request_id}")
-        return True
-
-    except Exception as e:
-        print(f"[阿里云邮件推送] 邮件发送失败: {str(e)}")
-        return True
-
-
-# ---------------------------------------------------------------------------
-# 料号查询 + 索取报价
-# ---------------------------------------------------------------------------
 
 def _new_reference():
     import uuid
@@ -420,12 +385,74 @@ def _quote_email_html(quote):
         company_type=dict(COMPANY_TYPES).get(quote.company_type, ''),
     )
 
-def _send_via_aliyun(subject, to_addresses, html_body):
-    """用阿里云邮件推送发一封 HTML 邮件。失败只打印，不抛异常。"""
+PLACEHOLDER_DOMAINS = ('example.com', 'example.org', 'example.net',
+                       'test.com', 'localhost', 'invalid')
+
+
+def _valid_email(address):
+    """Kill placeholder addresses (the seeded backup1@example.com rows) before sending."""
+    address = (address or '').strip()
+    if address.count('@') != 1:
+        return False
+    local, domain = address.split('@')
+    domain = domain.lower()
+    if not local or '.' not in domain:
+        return False
+    if domain in PLACEHOLDER_DOMAINS or domain.endswith('.example'):
+        return False
+    return True
+
+
+def _record_mail(kind, to_address, subject, ok, detail=''):
+    """Keep a trail in the database so a failed send can be investigated."""
+    try:
+        db.session.add(EmailEvent(
+            kind=kind,
+            to_address=(to_address or '')[:120],
+            subject=(subject or '')[:200],
+            ok=ok,
+            detail=(detail or '')[:500],
+        ))
+        db.session.commit()
+    except Exception as error:
+        print('[邮件记录] 写入失败: %s' % error)
+
+
+def _deliver(subject, html_body, kind, primary, ccs):
+    """主收件人单独一封，每个抄送也单独一封 —— 一个地址坏了不影响其他。"""
+    result = True
+    targets = []
+    if primary:
+        targets.append((kind, primary))
+
+    seen = {(primary or '').lower()}
+    for cc in ccs:
+        key = (cc or '').lower()
+        if key and key not in seen:
+            seen.add(key)
+            targets.append((kind + '_cc', cc))
+
+    for label, address in targets:
+        if not _valid_email(address):
+            _record_mail(label, address, subject, False, '跳过：地址无效或为占位地址')
+            continue
+        ok, detail = _send_via_aliyun(subject, address, html_body)
+        _record_mail(label, address, subject, ok, detail)
+        result = result and ok
+
+    return result
+
+
+
+def _send_via_aliyun(subject, to_address, html_body):
+    """发一封 HTML 邮件给单个地址。返回 (成功?, 失败原因)。"""
     from alibabacloud_tea_openapi import models as open_api_models
     from alibabacloud_dm20151123 import client as dm_client
     from alibabacloud_dm20151123 import models as dm_models
     from alibabacloud_tea_util import models as util_models
+
+    if not _valid_email(to_address):
+        return False, '收件地址无效或为占位地址'
 
     try:
         config = open_api_models.Config(
@@ -439,7 +466,7 @@ def _send_via_aliyun(subject, to_addresses, html_body):
         request.account_name = app.config['ALIYUN_ACCOUNT_NAME']
         request.address_type = 1
         request.reply_to_address = False
-        request.to_address = ",".join(to_addresses)
+        request.to_address = to_address
         request.subject = subject
         request.html_body = html_body
         request.from_alias = app.config.get('ALIYUN_FROM_ALIAS', '')
@@ -447,33 +474,29 @@ def _send_via_aliyun(subject, to_addresses, html_body):
         runtime = util_models.RuntimeOptions()
         response = client.single_send_mail_with_options(request, runtime)
         print('[邮件] 已发送 %s -> %s，RequestId: %s'
-              % (subject, len(to_addresses), response.body.request_id))
-        return True
+              % (subject, to_address, response.body.request_id))
+        return True, ''
     except Exception as error:
-        print('[邮件] 发送失败 %s: %s' % (subject, error))
-        return False
+        print('[邮件] 发送失败 %s -> %s: %s' % (subject, to_address, error))
+        return False, str(error)
 
 
 def send_quote_email(quote):
     """内部提醒 + 客户回执。发信方始终是 no-reply@mail.unichip.hk。"""
     from flask import render_template
 
-    recipient = get_email_recipient()
-    cc_emails = get_email_cc_list()
+    subject = 'RFQ via unichip web: %s - %s' % (
+        quote.mpn, quote.company or quote.name)
 
-    ok = _send_via_aliyun(
-        'RFQ via unichip web: %s - %s' % (quote.mpn, quote.company or quote.name),
-        [recipient] + cc_emails,
-        _quote_email_html(quote),
-    )
+    ok = _deliver(subject, _quote_email_html(quote), 'quote',
+                  get_email_recipient(), get_email_cc_list())
 
-    if quote.email:
+    if _valid_email(quote.email):
         receipt = render_template('email/quote_receipt.html', quote=quote)
-        ok = _send_via_aliyun(
-            'Quote Request Received (%s)' % quote.reference,
-            [quote.email],
-            receipt,
-        ) and ok
+        receipt_subject = 'Quote Request Received (%s)' % quote.reference
+        sent, detail = _send_via_aliyun(receipt_subject, quote.email, receipt)
+        _record_mail('quote_receipt', quote.email, receipt_subject, sent, detail)
+        ok = ok and sent
 
     return ok
 
@@ -832,7 +855,13 @@ def admin_dashboard():
     except Exception:
         pass
 
-    return render_template('admin.html', chips=chips, email_form=email_form)
+    try:
+        email_events = EmailEvent.query.order_by(EmailEvent.id.desc()).limit(15).all()
+    except Exception:
+        email_events = []
+
+    return render_template('admin.html', chips=chips, email_form=email_form,
+                           email_events=email_events)
 
 
 @app.route('/admin/chip/add', methods=['POST'])

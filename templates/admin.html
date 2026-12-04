@@ -82,6 +82,51 @@
                         <div id="ccEmailMessage" class="mt-2" style="display: none;"></div>
                     </div>
                 </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">最近发信记录</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="form-text mb-2">
+                            每次发信都会记一条。若有「失败」，右侧会写明原因（例如地址是占位地址、阿里云返回错误）。
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                <tr>
+                                    <th>时间</th>
+                                    <th>类型</th>
+                                    <th>收件人</th>
+                                    <th>结果</th>
+                                    <th>原因</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for event in email_events %}
+                                <tr>
+                                    <td class="text-nowrap small">{{ event.created_at.strftime('%m-%d %H:%M') if event.created_at else '' }}</td>
+                                    <td class="small">{{ event.kind }}</td>
+                                    <td class="small">{{ event.to_address }}</td>
+                                    <td>
+                                        {% if event.ok %}
+                                        <span class="badge bg-success">成功</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">失败</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small text-muted">{{ event.detail }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-muted small">还没有发信记录。</td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
