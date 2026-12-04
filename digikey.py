@@ -220,17 +220,7 @@ def related(app, part, limit=6):
         collected.append(item)
         return len(collected) >= limit
 
-    try:
-        body = _request(
-            app,
-            '/products/v4/search/%s/substitutions' % urllib.parse.quote(mpn),
-        )
-        for item in body.get('ProductSubstitutes') or []:
-            if add(_substitute_summary(item)):
-                return collected
-    except DigiKeyError:
-        pass
-
+    # 先按基础型号搜同系列（一次请求，最快），不够再补 Digi-Key 的替代料列表。
     base = part.get('base') or mpn
     try:
         for item in search(app, base, limit=25):
@@ -240,5 +230,17 @@ def related(app, part, limit=6):
                 break
     except DigiKeyError:
         pass
+
+    if len(collected) < 2:
+        try:
+            body = _request(
+                app,
+                '/products/v4/search/%s/substitutions' % urllib.parse.quote(mpn),
+            )
+            for item in body.get('ProductSubstitutes') or []:
+                if add(_substitute_summary(item)):
+                    break
+        except DigiKeyError:
+            pass
 
     return collected
