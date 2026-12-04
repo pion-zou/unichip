@@ -367,15 +367,12 @@ def _quote_email_html(quote):
         company_type=dict(COMPANY_TYPES).get(quote.company_type, ''),
     )
 
-def send_quote_email(quote):
-    """把询价单发到本公司的销售邮箱。"""
+def _send_via_aliyun(subject, to_addresses, html_body):
+    """用阿里云邮件推送发一封 HTML 邮件。失败只打印，不抛异常。"""
     from alibabacloud_tea_openapi import models as open_api_models
     from alibabacloud_dm20151123 import client as dm_client
     from alibabacloud_dm20151123 import models as dm_models
     from alibabacloud_tea_util import models as util_models
-
-    recipient = get_email_recipient()
-    cc_emails = get_email_cc_list()
 
     try:
         config = open_api_models.Config(
@@ -389,20 +386,43 @@ def send_quote_email(quote):
         request.account_name = app.config['ALIYUN_ACCOUNT_NAME']
         request.address_type = 1
         request.reply_to_address = False
-        request.to_address = ",".join([recipient] + cc_emails)
-        request.subject = 'RFQ via unichip web: %s - %s' % (
-            quote.mpn, quote.company or quote.name
-        )
-        request.html_body = _quote_email_html(quote)
+        request.to_address = ",".join(to_addresses)
+        request.subject = subject
+        request.html_body = html_body
         request.from_alias = app.config.get('ALIYUN_FROM_ALIAS', '')
 
         runtime = util_models.RuntimeOptions()
         response = client.single_send_mail_with_options(request, runtime)
-        print('[报价邮件] 已发送，RequestId: %s' % response.body.request_id)
+        print('[邮件] 已发送 %s -> %s，RequestId: %s'
+              % (subject, len(to_addresses), response.body.request_id))
         return True
     except Exception as error:
-        print('[报价邮件] 发送失败: %s' % error)
+        print('[邮件] 发送失败 %s: %s' % (subject, error))
         return False
+
+
+def send_quote_email(quote):
+    """内部提醒 + 客户回执。发信方始终是 no-reply@mail.unichip.hk。"""
+    from flask import render_template
+
+    recipient = get_email_recipient()
+    cc_emails = get_email_cc_list()
+
+    ok = _send_via_aliyun(
+        'RFQ via unichip web: %s - %s' % (quote.mpn, quote.company or quote.name),
+        [recipient] + cc_emails,
+        _quote_email_html(quote),
+    )
+
+    if quote.email:
+        receipt = render_template('email/quote_receipt.html', quote=quote)
+        ok = _send_via_aliyun(
+            'Quote Request Received (%s)' % quote.reference,
+            [quote.email],
+            receipt,
+        ) and ok
+
+    return ok
 
 
 @app.route('/api/part')
