@@ -170,10 +170,18 @@ def details(app, mpn):
     if not results:
         return None
 
-    # Only an exact part number counts: keyword search is fuzzy, so returning
-    # the first hit would show an unrelated part for any nonsense input.
+    # Keyword search is fuzzy, so a hit is only accepted when it is the exact
+    # part number or a real part number that starts with what was typed
+    # (MAX30132 -> MAX30132CWA+T). Anything else would show a random part.
     wanted = mpn.strip().upper()
+
     for candidate in results:
         if candidate['mpn'].strip().upper() == wanted:
             return candidate
+
+    if len(wanted) >= 4:
+        for candidate in results:
+            if candidate['mpn'].strip().upper().startswith(wanted):
+                return candidate
+
     return None
