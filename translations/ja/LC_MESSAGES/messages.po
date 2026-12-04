@@ -19,8 +19,7 @@ msgstr ""
 "Generated-By: Babel 2.17.0\n"
 
 #: templates/index-test.html:68 templates/index-test.html:77
-#: templates/index.html:227 templates/index.html:236
-#: test_translation_load.py:43
+#: templates/index.html:227 templates/index.html:236 test_translation_load.py:43
 msgid "电子芯片库存查询系统"
 msgstr "電子チップ在庫照会システム"
 
@@ -96,28 +95,28 @@ msgstr "言語"
 #: templates/about.html:255
 msgid ""
 "stands as a\n"
-"                            trusted independent distributor, catering to "
-"a diverse range of high-growth markets such as\n"
-"                            Consumer Electronics, Internet of Things "
-"(IoT), Automotive Electronics, Industrial Control,\n"
-"                            Medical Devices, Smart Metering, and "
-"Aerospace & Defense. Committed to delivering\n"
-"                            exceptional value to global OEMs and ODMs, we"
-" specialize in offering tailored procurement\n"
-"                            solutions, reliable supply chain support, and"
-" competitive sourcing services. Our core\n"
-"                            advantage lies in our deep industry "
-"expertise, extensive global supplier network, and\n"
-"                            unwavering commitment to quality—enabling us "
-"to be the trusted, go-to supply partner for\n"
-"                            manufacturers seeking efficiency, "
-"reliability, and long-term collaboration."
+"                            trusted independent distributor, catering to a "
+"diverse range of high-growth markets such as\n"
+"                            Consumer Electronics, Internet of Things (IoT), "
+"Automotive Electronics, Industrial Control,\n"
+"                            Medical Devices, Smart Metering, and Aerospace &"
+" Defense. Committed to delivering\n"
+"                            exceptional value to global OEMs and ODMs, we "
+"specialize in offering tailored procurement\n"
+"                            solutions, reliable supply chain support, and "
+"competitive sourcing services. Our core\n"
+"                            advantage lies in our deep industry expertise, "
+"extensive global supplier network, and\n"
+"                            unwavering commitment to quality—enabling us to "
+"be the trusted, go-to supply partner for\n"
+"                            manufacturers seeking efficiency, reliability, "
+"and long-term collaboration."
 msgstr ""
 
 #: templates/about.html:269
 msgid ""
-"Customer First is our only way to do business. Saving time and cost for "
-"our customer\n"
+"Customer First is our only way to do business. Saving time and cost for our "
+"customer\n"
 "                            is our primary goal. Our mission is to help "
 "locate All chips you want, and find solution to\n"
 "                            your hard to find and obsolete parts."
@@ -129,8 +128,8 @@ msgid ""
 "commitment to\n"
 "                            fostering a fulfilling, supportive workplace "
 "where every team member benefits from clear\n"
-"                            career advancement paths and a culture of "
-"mutual respect."
+"                            career advancement paths and a culture of mutual"
+" respect."
 msgstr ""
 
 #: templates/about.html:289 templates/contact.html:7 templates/contact.html:196
@@ -155,23 +154,22 @@ msgstr "様々なチップ在庫照会および調達サービスを提供"
 
 #: templates/about.html:294 templates/contact.html:201
 #: templates/index-test.html:38 templates/index-test.html:197
-#: templates/index-test.html:272 templates/index.html:476
-#: templates/index.html:552 templates/line-card.html:394
-#: templates/quality-control.html:386
+#: templates/index-test.html:272 templates/index.html:476 templates/index.html:552
+#: templates/line-card.html:394 templates/quality-control.html:386
 msgid "联系我们"
 msgstr "お問い合わせ"
 
 #: templates/about.html:295 templates/contact.html:202
 #: templates/index-test.html:222 templates/index-test.html:273
-#: templates/index.html:501 templates/index.html:553
-#: templates/line-card.html:395 templates/quality-control.html:387
+#: templates/index.html:501 templates/index.html:553 templates/line-card.html:395
+#: templates/quality-control.html:387
 msgid "邮箱"
 msgstr "メール"
 
 #: templates/about.html:296 templates/contact.html:203
 #: templates/index-test.html:228 templates/index-test.html:274
-#: templates/index.html:507 templates/index.html:554
-#: templates/line-card.html:396 templates/quality-control.html:388
+#: templates/index.html:507 templates/index.html:554 templates/line-card.html:396
+#: templates/quality-control.html:388
 msgid "电话"
 msgstr "電話"
 
@@ -378,8 +376,7 @@ msgstr ""
 
 #: templates/index.html:257
 msgid ""
-"Integrate high-quality global sources from Asia, Europe and North "
-"America,\n"
+"Integrate high-quality global sources from Asia, Europe and North America,\n"
 "                                    accurately match you with the best "
 "price—save time and money!"
 msgstr ""
@@ -466,18 +463,18 @@ msgstr ""
 
 #: templates/quality-control.html:204
 msgid ""
-"Maintaining our reputation requires a complete commitment to quality "
-"control and\n"
-"                    customer service. As an experienced industry leader, "
-"we are committed to respecting and protecting\n"
+"Maintaining our reputation requires a complete commitment to quality control"
+" and\n"
+"                    customer service. As an experienced industry leader, we "
+"are committed to respecting and protecting\n"
 "                    our customer's privacy. We use security measures "
 "designed to protect against the loss, misuse and\n"
-"                    mistaken alteration of data used by our system. Under"
-" no circumstances will we share your personal\n"
+"                    mistaken alteration of data used by our system. Under no"
+" circumstances will we share your personal\n"
 "                    information with any third party, except in the "
 "circumstance where we are legally compelled to do\n"
-"                    so. Otherwise, no one gets access to your "
-"information, ever. We do not sell or rent any such\n"
+"                    so. Otherwise, no one gets access to your information, "
+"ever. We do not sell or rent any such\n"
 "                    information."
 msgstr ""
 
@@ -487,8 +484,7 @@ msgstr ""
 
 #: templates/quality-control.html:220
 msgid ""
-"After the PO confirmation, Sales orders are not subject to cancellation "
-"or\n"
+"After the PO confirmation, Sales orders are not subject to cancellation or\n"
 "                                    change\n"
 "                                    unless authorized by Achieve."
 msgstr ""
@@ -504,28 +500,28 @@ msgstr ""
 
 #: templates/quality-control.html:244
 msgid ""
-"All shipments will be made Ex-work Shenzhen CN or HK CN. The buyer should"
-" pay\n"
+"All shipments will be made Ex-work Shenzhen CN or HK CN. The buyer should "
+"pay\n"
 "                                    the\n"
-"                                    shipping fee and has the right to "
-"select the carrier. Buyer assumes all\n"
+"                                    shipping fee and has the right to select"
+" the carrier. Buyer assumes all\n"
 "                                    responsibility for material lost or "
 "damaged in transit."
 msgstr ""
 
 #: templates/quality-control.html:257
 msgid ""
-"Buyer shall inspect all Goods promptly upon receipt thereof and may "
-"reject any\n"
+"Buyer shall inspect all Goods promptly upon receipt thereof and may reject "
+"any\n"
 "                                    Goods\n"
-"                                    that are damaged, defective, or fail "
-"in any material way to meet manufacturer's\n"
+"                                    that are damaged, defective, or fail in "
+"any material way to meet manufacturer's\n"
 "                                    specifications. To reject any Goods, "
 "buyer must notify Seller in writing of its\n"
-"                                    rejection and the reason within 15 "
-"days after receipt the package (for new and\n"
-"                                    unused items) & within 365 days for "
-"used items."
+"                                    rejection and the reason within 15 days "
+"after receipt the package (for new and\n"
+"                                    unused items) & within 365 days for used"
+" items."
 msgstr ""
 
 #: templates/quality-control.html:273
@@ -545,18 +541,17 @@ msgstr ""
 #: templates/quality-control.html:286
 msgid ""
 "Download an RMA request form below, complete it, and send to your sales\n"
-"                                    representative within 15 days of "
-"receipt of goods (for new and unused items) &\n"
+"                                    representative within 15 days of receipt"
+" of goods (for new and unused items) &\n"
 "                                    within 365 days for used items."
 msgstr ""
 
 #: templates/quality-control.html:298
 msgid ""
-"To help expedite your request, please include any photos and/or failure "
-"and\n"
+"To help expedite your request, please include any photos and/or failure and\n"
 "                                    test\n"
-"                                    reports. Authorization to return "
-"product will only be issued after the information\n"
+"                                    reports. Authorization to return product"
+" will only be issued after the information\n"
 "                                    provided has been fully reviewed."
 msgstr ""
 
@@ -564,16 +559,118 @@ msgstr ""
 msgid ""
 "Unless the Seller notifies the Buyer in writing of a Return Material\n"
 "                                    Authorization\n"
-"                                    ('RMA') number, the Buyer shall "
-"arrange returned shipment. Within ten (10) days\n"
-"                                    after receipt of the written RMA "
-"number, Buyer shall return to Seller the rejected\n"
+"                                    ('RMA') number, the Buyer shall arrange "
+"returned shipment. Within ten (10) days\n"
+"                                    after receipt of the written RMA number,"
+" Buyer shall return to Seller the rejected\n"
 "                                    Goods, freight prepaid, with the RMA "
 "number displayed on the outside of the carton.\n"
-"                                    Seller reserves the right to refuse "
-"to accept any rejected Goods where the RMA\n"
+"                                    Seller reserves the right to refuse to "
+"accept any rejected Goods where the RMA\n"
 "                                    number is not so displayed."
 msgstr ""
+
+msgid "保留所有权利."
+msgstr "無断転載を禁じます。"
+
+msgid "公司名称"
+msgstr "会社名"
+
+msgid "公司性质（选填）"
+msgstr "企業種別（任意）"
+
+msgid "其他"
+msgstr "その他"
+
+msgid "制造商"
+msgstr "メーカー"
+
+msgid "国家 / 地区（选填）"
+msgstr "国・地域（任意）"
+
+msgid "型号"
+msgstr "型番"
+
+msgid "填写后我们会在一个工作日内回复。"
+msgstr "1営業日以内にご返信します。"
+
+msgid "封装"
+msgstr "パッケージ"
+
+msgid "已找到该型号的资料，可在下方继续索取报价。"
+msgstr "型番が見つかりました。下記から見積を依頼できます。"
+
+msgid "我们会尽快回复。"
+msgstr "追ってご連絡いたします。"
+
+msgid "提交失败，请稍后重试。"
+msgstr "送信に失敗しました。後でもう一度お試しください。"
+
+msgid "提交询价"
+msgstr "見積を依頼"
+
+msgid "数量（选填）"
+msgstr "数量（任意）"
+
+msgid "料号资料"
+msgstr "部品情報"
+
+msgid "料号资料由 Digi-Key 提供，仅供参考，下单前请核对数据手册。"
+msgstr "部品データは Digi-Key 提供の参考情報です。ご発注前にデータシートをご確認ください。"
+
+msgid "未查到该型号"
+msgstr "型番が見つかりません"
+
+msgid "未查到该型号，可直接索取报价。"
+msgstr "型番が見つかりません。そのまま見積を依頼できます。"
+
+msgid "查看数据手册"
+msgstr "データシートを見る"
+
+msgid "查询失败，请稍后重试，或直接索取报价。"
+msgstr "検索に失敗しました。再試行するか、直接見積を依頼してください。"
+
+msgid "热门型号"
+msgstr "人気の型番"
+
+msgid "状态"
+msgstr "ステータス"
+
+msgid "电话（选填）"
+msgstr "電話（任意）"
+
+msgid "目标价（选填）"
+msgstr "目標価格（任意）"
+
+msgid "类别"
+msgstr "カテゴリ"
+
+msgid "索取报价"
+msgstr "見積を依頼"
+
+msgid "维修"
+msgstr "修理"
+
+msgid "联系人 *"
+msgstr "ご担当者名 *"
+
+msgid "补充说明（选填）"
+msgstr "備考（任意）"
+
+msgid "设计 / 研发"
+msgstr "設計・研究開発"
+
+msgid "询价已收到，编号"
+msgstr "見積依頼を受け付けました。番号"
+
+msgid "请填写型号、联系人和邮箱。"
+msgstr "型番・ご担当者名・メールアドレスを入力してください。"
+
+msgid "贸易商"
+msgstr "商社・トレーダー"
+
+msgid "邮箱 *"
+msgstr "メールアドレス *"
 
 #~ msgid "Unichip"
 #~ msgstr "UniChip 電子チップ"

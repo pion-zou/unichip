@@ -157,7 +157,7 @@
             overflow-wrap: anywhere;
         }
 
-        @media (min-width: 992px) {
+        @media (min-width: 1200px) {
             .search-col {
                 padding-left: 10%;
             }
@@ -177,7 +177,41 @@
             margin-top: 0;
         }
 
-        @media (max-width: 991.98px) {
+        .popular-parts {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .popular-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6b7480;
+            margin-right: 0.25rem;
+        }
+
+        .popular-item {
+            border: 1px solid #cfd8e3;
+            background: #f6f8fb;
+            color: #123F7A;
+            border-radius: 999px;
+            padding: 0.15rem 0.7rem;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+
+        .popular-item:hover {
+            background: #123F7A;
+            color: #fff;
+            border-color: #123F7A;
+        }
+
+        @media (max-width: 1199.98px) {
             .search-col {
                 margin-bottom: 1.5rem;
                 padding-left: 1rem;
@@ -212,7 +246,7 @@
             }
         }
 
-        @media (min-width: 992px) {
+        @media (min-width: 1200px) {
             .carousel-col {
                 margin-top: -3rem;
             }
@@ -331,13 +365,13 @@
         <!-- 搜索和轮播图部分 -->
         <div class="row mb-5 align-items-stretch mx-0">
             <!-- 库存查询（左侧） -->
-            <div class="col-lg-6 search-col">
+            <div class="col-xl-6 search-col">
                 <section id="search">
                     <div class="card shadow h-100">
                         <div class="card-header bg-transparent">
                             <div
-                                class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center">
-                                <div class="search-title mb-2 mb-lg-0 me-lg-3">
+                                class="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center">
+                                <div class="search-title mb-2 mb-xl-0 me-xl-3">
                                     <h2 class="mb-0" style="color: #123F7A; font-weight: bold;">
                                         {{ _('WHAT WE DO') }}
                                     </h2>
@@ -371,6 +405,15 @@
                                     </div>
                                 </div>
                             </form>
+
+                            <div class="popular-parts">
+                                <span class="popular-label">{{ _('热门型号') }}</span>
+                                <button type="button" class="popular-item" data-model="STM32F401CCU6">STM32F401CCU6</button>
+                                <button type="button" class="popular-item" data-model="LM358DR">LM358DR</button>
+                                <button type="button" class="popular-item" data-model="TPS5430DDA">TPS5430DDA</button>
+                                <button type="button" class="popular-item" data-model="ADXL345BCCZ">ADXL345BCCZ</button>
+                                <button type="button" class="popular-item" data-model="ATmega328P-PU">ATmega328P-PU</button>
+                            </div>
 
                             <!-- 查询结果区域 -->
                             <div id="searchResult" class="mt-4" style="display: none;">
@@ -525,7 +568,7 @@
             </div>
 
             <!-- 轮播图（右侧） -->
-            <div class="col-lg-6 pe-0 carousel-col">
+            <div class="col-xl-6 pe-0 carousel-col">
                 <div id="carouselExampleIndicators" class="carousel slide carousel-fade w-100 h-100"
                     data-bs-ride="carousel" data-bs-interval="3000">
                     <div class="carousel-indicators">
@@ -728,7 +771,15 @@
         data-query-failed="{{ _('查询失败，请重试') }}" data-enter-model="{{ _('请输入芯片型号') }}"
         data-chip-not-found="{{ _('未找到芯片') }}" data-sufficient="{{ _('充足') }}" data-low="{{ _('少量') }}"
         data-out-of-stock="{{ _('缺货') }}" data-negotiable="{{ _('价格面议') }}" data-submit-failed="{{ _('提交失败，请重试') }}"
-        data-submit-success="{{ _('信息已提交，我们会尽快联系您') }}">
+        data-submit-success="{{ _('信息已提交，我们会尽快联系您') }}"
+        data-part-found="{{ _('已找到该型号的资料，可在下方继续索取报价。') }}"
+        data-part-not-found="{{ _('未查到该型号') }}"
+        data-part-not-found-hint="{{ _('未查到该型号，可直接索取报价。') }}"
+        data-quote-required="{{ _('请填写型号、联系人和邮箱。') }}"
+        data-quote-received="{{ _('询价已收到，编号') }}"
+        data-quote-reply="{{ _('我们会尽快回复。') }}"
+        data-quote-failed="{{ _('提交失败，请稍后重试。') }}"
+        data-search-error="{{ _('查询失败，请稍后重试，或直接索取报价。') }}">
     </div>
 
     <script>
@@ -860,19 +911,19 @@
                             var badge = document.getElementById('stockStatus');
                             var stock = data.stock || 0;
                             if (badge) {
-                                if (stock > 10) { badge.innerHTML = '<span class="badge bg-success">' + (trans.sufficient || '充足') + '</span>'; }
-                                else if (stock > 0) { badge.innerHTML = '<span class="badge bg-warning text-dark">' + (trans.low || '少量') + '</span>'; }
-                                else { badge.innerHTML = '<span class="badge bg-danger">' + (trans.outOfStock || '缺货') + '</span>'; }
+                                if (stock > 10) { badge.innerHTML = '<span class="badge bg-success">' + (trans.sufficient || 'Sufficient') + '</span>'; }
+                                else if (stock > 0) { badge.innerHTML = '<span class="badge bg-warning text-dark">' + (trans.low || 'Low stock') + '</span>'; }
+                                else { badge.innerHTML = '<span class="badge bg-danger">' + (trans.outOfStock || 'Out of stock') + '</span>'; }
                             }
                             if (chipBox) { chipBox.style.display = 'block'; }
                             if (partPanel) { partPanel.style.display = 'none'; }
-                            notice('success', trans.querySuccess || '查询成功！');
+                            notice('success', trans.querySuccess || 'Search successful!');
                             return;
                         }
 
                         if (result.ok && data.source === 'digikey') {
                             renderPart(data.part || {});
-                            notice('success', '已找到该型号的资料，可在下方继续索取报价。');
+                            notice('success', trans.partFound || '');
                             return;
                         }
 
@@ -891,10 +942,10 @@
                         var link = document.getElementById('partDatasheet');
                         if (link) { link.style.display = 'none'; }
                         if (partPanel) { partPanel.style.display = 'block'; }
-                        notice('error', data.error || '未查到该型号，可直接索取报价。');
+                        notice('error', trans.partNotFoundHint || data.error || '');
                     })
                     .catch(function () {
-                        notice('error', trans.queryFailed || '查询失败，请稍后重试或直接索取报价。');
+                        notice('error', trans.searchError || trans.queryFailed || '');
                     })
                     .then(function () {
                         if (button) {
@@ -903,6 +954,15 @@
                         }
                     });
             });
+
+            var popular = document.querySelectorAll('.popular-item');
+            for (var p = 0; p < popular.length; p++) {
+                popular[p].addEventListener('click', function () {
+                    var input = document.getElementById('model');
+                    if (input) { input.value = this.getAttribute('data-model'); }
+                    form.dispatchEvent(new Event('submit', { cancelable: true }));
+                });
+            }
 
             var submit = document.getElementById('quoteSubmit');
             if (submit) {
@@ -923,7 +983,7 @@
 
                     var box = document.getElementById('quoteMsg');
                     if (!payload.mpn || !payload.name || !payload.email) {
-                        if (box) { box.innerHTML = '<div class="alert alert-warning mb-0">请填写型号、联系人和邮箱。</div>'; }
+                        if (box) { box.innerHTML = '<div class="alert alert-warning mb-0">' + (trans.quoteRequired || '') + '</div>'; }
                         return;
                     }
 
@@ -944,15 +1004,15 @@
                         .then(function (result) {
                             if (!box) { return; }
                             if (result.ok) {
-                                box.innerHTML = '<div class="alert alert-success mb-0">询价已收到，编号：<strong>' +
-                                    result.data.reference + '</strong>。我们会尽快回复。</div>';
+                                box.innerHTML = '<div class="alert alert-success mb-0">' + (trans.quoteReceived || '') + ': <strong>' +
+                                    result.data.reference + '</strong>. ' + (trans.quoteReply || '') + '</div>';
                             } else {
                                 box.innerHTML = '<div class="alert alert-danger mb-0">' +
-                                    (result.data.error || '提交失败，请稍后重试。') + '</div>';
+                                    (trans.quoteFailed || result.data.error || '') + '</div>';
                             }
                         })
                         .catch(function () {
-                            if (box) { box.innerHTML = '<div class="alert alert-danger mb-0">提交失败，请稍后重试。</div>'; }
+                            if (box) { box.innerHTML = '<div class="alert alert-danger mb-0">' + (trans.quoteFailed || '') + '</div>'; }
                         })
                         .then(function () { submit.disabled = false; });
                 });
