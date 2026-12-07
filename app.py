@@ -1,4 +1,5 @@
 import hmac
+import re
 import time
 import os
 import sys
@@ -348,6 +349,36 @@ def _too_fast(name):
         return (time.time() - float(started)) < FORM_MIN_FILL_SECONDS
     except (TypeError, ValueError):
         return False
+
+
+SPAM_URL_PATTERN = re.compile(r'https?://\S+|www\.\S+', re.IGNORECASE)
+SPAM_HANDLE_PATTERN = re.compile(r'@[a-z0-9_]{2,}\s*:', re.IGNORECASE)
+
+
+def _looks_like_spam(*fields):
+    """自动群发的「新消息 + 链接」垃圾：字段重复、一句话加链接、@某人: 开头。
+
+    判定刻意保守：真客户写一句带链接的正经询价照样放行。
+    """
+    values = [str(field or '').strip() for field in fields]
+    text = ' '.join(value for value in values if value)
+    if not text:
+        return False
+
+    long_values = [value.lower() for value in values if len(value) > 10]
+    if len(long_values) >= 2 and len(set(long_values)) == 1:
+        return True
+
+    if SPAM_HANDLE_PATTERN.search(text):
+        return True
+
+    urls = len(SPAM_URL_PATTERN.findall(text))
+    if urls >= 2:
+        return True
+    if urls == 1 and len(SPAM_URL_PATTERN.sub('', text).strip()) < 30:
+        return True
+
+    return False
 
 
 def _is_bot(payload):
@@ -747,6 +778,10 @@ def contact():
     # 反垃圾：蜜罐 / 最短填写时间 / 同 IP 频率限制
     payload = request.get_json(silent=True) if request.is_json else request.form
     if payload and _is_bot(payload):
+        return jsonify({'message': '信息已提交，我们会尽快联系您'})
+    if payload and _looks_like_spam(
+            payload.get('name'), payload.get('company'),
+            payload.get('message'), payload.get('subject')):
         return jsonify({'message': '信息已提交，我们会尽快联系您'})
     if _too_fast('contact'):
         return jsonify({'error': '提交过快，请稍后重试'}), 429
