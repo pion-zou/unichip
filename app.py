@@ -389,15 +389,12 @@ def _is_bot(payload):
 
 # 发送联系邮件
 def send_contact_email(contact):
-    """联系留言：主收件人与每个抄送分别发送。"""
-    subject = '芯片查询 - 来自 %s 的 %s' % (contact.company or '-', contact.name or '-')
-    stamp = contact.timestamp.strftime('%Y-%m-%d %H:%M:%S') if contact.timestamp else ''
-    html_body = (
-        '新的联系信息：<br><br>'
-        '公司名: %s<br>姓名: %s<br>邮箱: %s<br>电话: %s<br>留言: %s<br>提交时间: %s'
-        % (contact.company, contact.name, contact.email, contact.phone,
-           contact.message, stamp)
-    )
+    """联系留言：主收件人与每个抄送分别发送，正文用卡片式模板。"""
+    from flask import render_template
+
+    subject = 'New contact message from %s (%s)' % (
+        contact.name or '-', contact.company or contact.email or '-')
+    html_body = render_template('email/contact_internal.html', contact=contact)
     return _deliver(subject, html_body, 'contact',
                     get_email_recipient(), get_email_cc_list())
 

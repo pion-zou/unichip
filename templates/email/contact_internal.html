@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Contact Message</title>
+</head>
+<body style="margin:0;padding:24px 12px;background:#f3f5f7;font-family:Arial,Helvetica,sans-serif;color:#222222;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+  <tr>
+    <td align="center">
+
+      <table role="presentation" width="680" cellpadding="0" cellspacing="0" border="0" style="width:680px;max-width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e1e5ea;">
+        <tr>
+          <td style="padding:32px 36px 28px 36px;">
+
+            <h1 style="margin:0 0 4px 0;font-size:22px;line-height:1.3;font-weight:600;color:#123F7A;font-family:Arial,Helvetica,sans-serif;">
+              New Contact Message
+              <span style="font-weight:400;font-size:15px;color:#8a94a0;">(sent via unichip web)</span>
+            </h1>
+            <div style="height:1px;background:#dfe4ea;margin:18px 0 24px 0;font-size:0;line-height:0;">&nbsp;</div>
+
+            <p style="margin:0 0 16px 0;font-size:14px;line-height:1.7;color:#222222;">
+              Dear UniChip Tech,
+            </p>
+            <p style="margin:0 0 24px 0;font-size:14px;line-height:1.7;color:#222222;">
+              Please contact
+              <a href="mailto:{{ contact.email }}" style="color:#123F7A;text-decoration:none;">{{ contact.email }}</a>
+              to respond to this enquiry. Your message is below:
+            </p>
+
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;">
+              <tr>
+                <td style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;font-weight:600;color:#333333;width:120px;">Company</td>
+                <td style="border:1px solid #d5dbe2;padding:9px 12px;color:#111111;">{{ contact.company or '—' }}</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;font-weight:600;color:#333333;">Phone</td>
+                <td style="border:1px solid #d5dbe2;padding:9px 12px;color:#333333;">{{ contact.phone or '—' }}</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #d5dbe2;padding:9px 12px;background:#f6f8fa;font-weight:600;color:#333333;">Received</td>
+                <td style="border:1px solid #d5dbe2;padding:9px 12px;color:#333333;">
+                  {% if contact.timestamp %}{{ contact.timestamp.strftime('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}
+                </td>
+              </tr>
+            </table>
+
+            <p style="margin:22px 0 8px 0;font-size:12px;font-weight:600;color:#6b7480;letter-spacing:0.04em;text-transform:uppercase;">
+              Message
+            </p>
+            <div style="padding:14px 16px;background:#f7f9fb;border-left:3px solid #123F7A;font-size:14px;line-height:1.7;color:#222222;">
+              {{ (contact.message or '—')|replace('\n', '<br>')|safe }}
+            </div>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;line-height:1.8;margin-top:22px;">
+              <tr>
+                <td align="right" valign="top" style="padding:2px 12px 2px 0;color:#6b7480;white-space:nowrap;">Email Address:</td>
+                <td style="padding:2px 0;"><a href="mailto:{{ contact.email }}" style="color:#123F7A;text-decoration:none;">{{ contact.email }}</a></td>
+              </tr>
+              <tr>
+                <td align="right" valign="top" style="padding:2px 12px 2px 0;color:#6b7480;white-space:nowrap;">Name:</td>
+                <td style="padding:2px 0;color:#222222;">{{ contact.name }}</td>
+              </tr>
+            </table>
+
+            <div style="height:1px;background:#dfe4ea;margin:26px 0 14px 0;font-size:0;line-height:0;">&nbsp;</div>
+
+            <p style="margin:0;font-size:12px;line-height:1.7;color:#8a94a0;">
+              Message ID <strong style="color:#6b7480;">#{{ contact.id }}</strong>
+              <br>
+              Reply to this email to answer the sender directly.
+            </p>
+
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin:14px 0 0 0;font-size:11px;line-height:1.6;color:#9aa4b2;text-align:center;">
+        UniChip Tech &nbsp;·&nbsp; www.unichip.hk
+      </p>
+
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>
