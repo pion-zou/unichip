@@ -252,10 +252,7 @@
                 <h2 class="part-h2">{{ _('Request a quote') }}</h2>
                 <p class="text-muted small">{{ _('We will reply within one working day.') }}</p>
                 <input type="hidden" id="csrf_token" value="{{ csrf_token() }}">
-                <!-- 蜜罐：真人看不见，机器人会填 -->
-                <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">
-                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-                </div>
+
                 <input type="hidden" id="qManufacturer" value="{{ part.manufacturer if part and part.manufacturer else '' }}">
                 <div class="row g-2">
                     <div class="col-12">
@@ -322,7 +319,6 @@
                 var box = document.getElementById('quoteMsg');
                 var payload = {
                     mpn: read('qMpn'),
-                    website: read('website'),
                     manufacturer: read('qManufacturer'),
                     quantity: read('qQuantity'),
                     target_price: read('qTargetPrice'),

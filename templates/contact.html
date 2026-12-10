@@ -145,10 +145,7 @@
                     <!-- CSRF令牌 -->
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                    <!-- 蜜罐：真人看不见，机器人会填 -->
-                    <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">
-                        <input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
-                    </div>
+
 
                     <div class="row mb-3">
                         <div class="col-md-3">

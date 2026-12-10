@@ -127,6 +127,8 @@ class Contact(db.Model):
     phone = db.Column(db.String(20), nullable=False)
     message = db.Column(db.Text)
     timestamp = db.Column(db.DateTime, index=True, default=datetime.utcnow)
+    # 可疑留言照常入库，只是不发邮件通知——真客户的消息绝不能凭空消失。
+    is_spam = db.Column(db.Boolean, default=False, index=True)
 
 
 class QuoteRequest(db.Model):
@@ -245,6 +247,17 @@ with app.app_context():
     if app.config.get('SQLALCHEMY_DATABASE_URI'):
         try:
             db.create_all()
+
+            # 老库不会因为 create_all 多出新列，这里补一次；已存在则忽略。
+            try:
+                from sqlalchemy import text as _sa_text
+                with db.engine.connect() as _conn:
+                    _conn.execute(_sa_text(
+                        'ALTER TABLE contact ADD COLUMN is_spam BOOLEAN DEFAULT FALSE'))
+                    _conn.commit()
+            except Exception:
+                pass
+
             print("数据库表创建/检查完成。")
 
             # 确保有默认的邮箱设置
@@ -340,13 +353,13 @@ def _mark_form_start(name):
     session['form_started_%s' % name] = time.time()
 
 
-def _too_fast(name):
+def _too_fast(name, minimum=None):
     """人类填完表单至少需要几秒；机器人在毫秒级就提交了。"""
     started = session.pop('form_started_%s' % name, None)
     if not started:
         return False
     try:
-        return (time.time() - float(started)) < FORM_MIN_FILL_SECONDS
+        return (time.time() - float(started)) < (minimum or FORM_MIN_FILL_SECONDS)
     except (TypeError, ValueError):
         return False
 
@@ -668,11 +681,9 @@ def api_quote():
     """接收询价：写库 + 发内部提醒邮件。"""
     data = request.get_json(silent=True) or request.form
 
-    # 反垃圾：蜜罐命中就当作成功，不给机器人任何反馈信号
-    if _is_bot(data):
-        return jsonify({'ok': True, 'reference': 'RFQ-PENDING'})
-
-    if _too_fast('quote'):
+    # 询价页不设蜜罐：丢一单真询价的代价远高于偶尔的机器人。
+    # 这里只保留「最短填写时间」和频率限制。
+    if _too_fast('quote', minimum=1):
         return jsonify({'error': '提交过快，请稍后重试'}), 429
 
     if _rate_exceeded('quote'):
@@ -827,14 +838,14 @@ def contact():
     # 对于联系表单，我们稍微宽松一点，允许不带CSRF的提交
     # 反垃圾：蜜罐 / 最短填写时间 / 同 IP 频率限制
     payload = request.get_json(silent=True) if request.is_json else request.form
-    if payload and _is_bot(payload):
-        return jsonify({'message': '信息已提交，我们会尽快联系您'})
     if not _turnstile_ok(payload or {}):
         return jsonify({'error': '请先完成人机验证'}), 400
-    if payload and _looks_like_spam(
-            payload.get('name'), payload.get('company'),
-            payload.get('message'), payload.get('subject')):
-        return jsonify({'message': '信息已提交，我们会尽快联系您'})
+
+    # 可疑留言照常入库并标记，不发通知——真客户的消息绝不静默丢弃。
+    suspicious = bool(payload) and _looks_like_spam(
+        payload.get('name'), payload.get('company'),
+        payload.get('message'), payload.get('subject'))
+
     if _too_fast('contact'):
         return jsonify({'error': '提交过快，请稍后重试'}), 429
     if _rate_exceeded('contact'):
@@ -874,12 +885,15 @@ def contact():
         if not contact_record.name or not contact_record.email:
             return jsonify({'error': '姓名和邮箱是必填项'}), 400
 
+        contact_record.is_spam = suspicious
         db.session.add(contact_record)
         db.session.commit()
         _record_hit('contact')
 
-        # 尝试发送邮件
-        send_contact_email(contact_record)
+        if suspicious:
+            print('[联系表单] 已隔离可疑留言 #%s' % contact_record.id)
+        else:
+            send_contact_email(contact_record)
 
         return jsonify({'message': '信息已提交，我们会尽快联系您'})
     except Exception as e:
