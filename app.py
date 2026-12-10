@@ -353,6 +353,11 @@ def _too_fast(name):
 
 SPAM_URL_PATTERN = re.compile(r'https?://\S+|www\.\S+', re.IGNORECASE)
 SPAM_HANDLE_PATTERN = re.compile(r'@[a-z0-9_]{2,}\s*:', re.IGNORECASE)
+SPAM_PRICE_PATTERN = re.compile(r'(wrote|write|writing)\s+about', re.IGNORECASE)
+SPAM_HOSTS = ('share.google', 'bit.ly', 'tinyurl.com', 't.co', 'goo.gl',
+              'cutt.ly', 'is.gd', 'shorturl.at', 'wa.me', 't.me')
+SPAM_WORDS = ('pokies', 'payid', 'casino', '0daymusic', 'scene releases',
+              'slot online')
 
 
 def _looks_like_spam(*fields):
@@ -370,6 +375,17 @@ def _looks_like_spam(*fields):
         return True
 
     if SPAM_HANDLE_PATTERN.search(text):
+        return True
+
+    lowered = text.lower()
+
+    if SPAM_PRICE_PATTERN.search(text) and 'price' in lowered:
+        return True
+
+    if any(host in lowered for host in SPAM_HOSTS):
+        return True
+
+    if any(word in lowered for word in SPAM_WORDS):
         return True
 
     urls = len(SPAM_URL_PATTERN.findall(text))
