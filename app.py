@@ -400,6 +400,40 @@ def _looks_like_spam(*fields):
     return False
 
 
+def _turnstile_ok(payload):
+    """校验 Cloudflare Turnstile。未配置密钥、或 Cloudflare 不可达时一律放行。
+
+    第三方服务挂了不能挡住真实询盘；蜜罐、计时、限流仍然生效。
+    """
+    secret = app.config.get('TURNSTILE_SECRET_KEY', '')
+    if not secret:
+        return True
+
+    token = str(payload.get('cf-turnstile-response') or '').strip()
+    if not token:
+        return False
+
+    import json as _json
+    import urllib.request as _urllib_request
+    from urllib.parse import urlencode as _urlencode
+
+    data = _urlencode({
+        'secret': secret,
+        'response': token,
+        'remoteip': _client_ip(),
+    }).encode()
+
+    try:
+        with _urllib_request.urlopen(
+                app.config['TURNSTILE_VERIFY_URL'], data=data, timeout=8) as response:
+            result = _json.loads(response.read().decode('utf-8'))
+    except Exception as error:
+        print('[Turnstile] 校验请求失败，放行: %s' % error)
+        return True
+
+    return bool(result.get('success'))
+
+
 def _is_bot(payload):
     """蜜罐：真人看不见的字段，机器人会填。"""
     value = payload.get('website') or payload.get('company_website') or ''
@@ -795,6 +829,8 @@ def contact():
     payload = request.get_json(silent=True) if request.is_json else request.form
     if payload and _is_bot(payload):
         return jsonify({'message': '信息已提交，我们会尽快联系您'})
+    if not _turnstile_ok(payload or {}):
+        return jsonify({'error': '请先完成人机验证'}), 400
     if payload and _looks_like_spam(
             payload.get('name'), payload.get('company'),
             payload.get('message'), payload.get('subject')):

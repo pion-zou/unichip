@@ -185,7 +185,15 @@
                             Submit
                         </button>
                     </div>
-                </form>
+                                    {% if config['TURNSTILE_SITE_KEY'] %}
+                    <div class="mb-3">
+                        <div class="cf-turnstile" data-sitekey="{{ config['TURNSTILE_SITE_KEY'] }}"
+                             data-theme="light" data-size="flexible"></div>
+                    </div>
+                    {% endif %}</form>
+{% if config['TURNSTILE_SITE_KEY'] %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
             </div>
         </div>
     </div>

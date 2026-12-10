@@ -12,6 +12,12 @@ class Config:
     # 密钥配置
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'you-will-never-guess'
 
+    # Cloudflare Turnstile：只用在联系页。查料号下询价的客户基本是真人，
+    # 那条路径不加验证码，宁可多收一条也不丢客户。留空则不启用。
+    TURNSTILE_SITE_KEY = os.environ.get('TURNSTILE_SITE_KEY', '').strip()
+    TURNSTILE_SECRET_KEY = os.environ.get('TURNSTILE_SECRET_KEY', '').strip()
+    TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+
     # 数据库配置
     # 检查是否在 Vercel 环境或有 Neon 连接字符串
     is_vercel = os.environ.get('VERCEL_ENV') == 'production'
