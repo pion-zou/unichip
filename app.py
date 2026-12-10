@@ -356,8 +356,8 @@ SPAM_HANDLE_PATTERN = re.compile(r'@[a-z0-9_]{2,}\s*:', re.IGNORECASE)
 SPAM_PRICE_PATTERN = re.compile(r'(wrote|write|writing)\s+about', re.IGNORECASE)
 SPAM_HOSTS = ('share.google', 'bit.ly', 'tinyurl.com', 't.co', 'goo.gl',
               'cutt.ly', 'is.gd', 'shorturl.at', 'wa.me', 't.me')
-SPAM_WORDS = ('pokies', 'payid', 'casino', '0daymusic', 'scene releases',
-              'slot online')
+SPAM_WORDS = ('pokies', 'payid', '0daymusic', 'scene releases', 'slot online')
+PART_NUMBER_PATTERN = re.compile(r'\b[A-Z]{2,}[0-9]{2,}[A-Z0-9\-/+#]{0,12}\b')
 
 
 def _looks_like_spam(*fields):
@@ -379,7 +379,10 @@ def _looks_like_spam(*fields):
 
     lowered = text.lower()
 
-    if SPAM_PRICE_PATTERN.search(text) and 'price' in lowered:
+    # 带着料号来的就是客户，不按措辞判垃圾
+    mentions_part = bool(PART_NUMBER_PATTERN.search(text))
+
+    if not mentions_part and SPAM_PRICE_PATTERN.search(text) and 'price' in lowered:
         return True
 
     if any(host in lowered for host in SPAM_HOSTS):
