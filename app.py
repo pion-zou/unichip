@@ -941,8 +941,18 @@ def admin_dashboard():
     except Exception:
         email_events = []
 
+    contacts = []
+    contacts_error = ''
+    try:
+        contacts = Contact.query.order_by(Contact.id.desc()).limit(50).all()
+    except Exception as error:
+        # 老库可能还没有 is_spam 列；这里给出提示而不是让整页崩掉
+        contacts_error = str(error)[:200]
+
     return render_template('admin.html', chips=chips, email_form=email_form,
-                           email_events=email_events)
+                           email_events=email_events,
+                           contacts=contacts, contacts_error=contacts_error,
+                           spam_count=sum(1 for item in contacts if getattr(item, 'is_spam', False)))
 
 
 @app.route('/admin/chip/add', methods=['POST'])
