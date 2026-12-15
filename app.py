@@ -766,6 +766,7 @@ def set_language(lang):
 def index():
     search_form = SearchForm()
     contact_form = ContactForm()
+    _mark_form_start('quote')
     return render_template('index.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
 
 # 在app.py现有路由后添加以下代码
@@ -797,6 +798,111 @@ def contact_page():  # 注意：原已有/contact POST路由，这里用GET渲�
     contact_form = ContactForm()
     _mark_form_start('contact')
     return render_template('contact.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
+
+
+# 5. CMS-style pages copied from the reference site (English only)
+PAGE_META = {
+    'manufacturers': {
+        'page_title': 'Manufacturers — electronic components by brand | UniChip Tech',
+        'page_description': 'Browse our electronic components catalog by manufacturer, or send an MPN and we source it to order. Independent distributor; verification available on any line.',
+        'page_canonical': 'https://www.unichip.hk/manufacturers',
+    },
+    'categories': {
+        'page_title': 'Electronic component categories | UniChip Tech',
+        'page_description': 'Browse the parts catalog by category and subcategory, then open a part for specs, datasheet and a quote. Obsolete, allocated and automotive-grade parts sourced to order.',
+        'page_canonical': 'https://www.unichip.hk/categories',
+    },
+    'verification': {
+        'page_title': 'Component verification and incoming inspection | UniChip Tech',
+        'page_description': 'How we verify electronic components: in-house visual inspection, inspection photos and documentation on every order; testing and certification through accredited third-party laboratories and partners on request.',
+        'page_canonical': 'https://www.unichip.hk/verification',
+    },
+    'industries': {
+        'page_title': 'Industries served — automotive, industrial, medical and more | UniChip Tech',
+        'page_description': 'Electronic components for automotive, industrial, medical, aerospace, telecom, energy and rail, with verification and documentation scoped to your compliance framework.',
+        'page_canonical': 'https://www.unichip.hk/industries',
+    },
+    'why-us': {
+        'page_title': 'Why an independent distributor | UniChip Tech',
+        'page_description': 'For the parts franchise channels cannot deliver: obsolete lines, allocation-bound shortages, multi-region consolidation and price discovery on hot MPNs.',
+        'page_canonical': 'https://www.unichip.hk/why-us',
+    },
+    'logistics': {
+        'page_title': 'Logistics and worldwide fulfillment | UniChip Tech',
+        'page_description': 'From our operations in Hong Kong, every order is consolidated into a single shipment: customs, export compliance, INCOTERMS and packaging handled, with typical delivery times by region.',
+        'page_canonical': 'https://www.unichip.hk/logistics',
+    },
+    'export-compliance': {
+        'page_title': 'Export compliance | UniChip Tech',
+        'page_description': 'UniChip Tech HK Limited (UniChip Tech) complies with applicable export control regimes. This document states what we will and will not ship, and what documentation we will provide.',
+        'page_canonical': 'https://www.unichip.hk/export-compliance',
+    },
+    'terms': {
+        'page_title': 'Terms of sale | UniChip Tech',
+        'page_description': 'These are the standard terms governing the sale of electronic components by UniChip Tech. Custom MSA terms are negotiated separately and override this document where applicable.',
+        'page_canonical': 'https://www.unichip.hk/terms',
+    },
+    'privacy': {
+        'page_title': 'Privacy policy | UniChip Tech',
+        'page_description': 'How UniChip Tech HK Limited handles personal data from this site, enquiries and orders. We do not sell personal data.',
+        'page_canonical': 'https://www.unichip.hk/privacy',
+    },
+    'cookies': {
+        'page_title': 'Cookies policy | UniChip Tech',
+        'page_description': 'How this site uses cookies and similar storage, and how to control optional analytics and marketing choices.',
+        'page_canonical': 'https://www.unichip.hk/cookies',
+    },
+}
+
+
+@app.route('/manufacturers')
+def manufacturers():
+    return render_template('manufacturers.html', **PAGE_META['manufacturers'])
+
+
+@app.route('/categories')
+def categories():
+    return render_template('categories.html', **PAGE_META['categories'])
+
+
+@app.route('/verification')
+def verification():
+    return render_template('verification.html', **PAGE_META['verification'])
+
+
+@app.route('/industries')
+def industries():
+    return render_template('industries.html', **PAGE_META['industries'])
+
+
+@app.route('/why-us')
+def why_us():
+    return render_template('why-us.html', **PAGE_META['why-us'])
+
+
+@app.route('/logistics')
+def logistics():
+    return render_template('logistics.html', **PAGE_META['logistics'])
+
+
+@app.route('/export-compliance')
+def export_compliance():
+    return render_template('export-compliance.html', **PAGE_META['export-compliance'])
+
+
+@app.route('/terms')
+def terms():
+    return render_template('terms.html', **PAGE_META['terms'])
+
+
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html', **PAGE_META['privacy'])
+
+
+@app.route('/cookies')
+def cookies():
+    return render_template('cookies.html', **PAGE_META['cookies'])
 
 
 @app.route('/search', methods=['POST'])
