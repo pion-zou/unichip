@@ -476,11 +476,6 @@
 
     function openCookieSettings() {
         if (!cookieModal) return;
-        var consent = readConsent() || { essential: true, analytics: false, marketing: false };
-        var analytics = $('#uc-cookie-analytics', cookieModal);
-        var marketing = $('#uc-cookie-marketing', cookieModal);
-        if (analytics) analytics.checked = consent.analytics;
-        if (marketing) marketing.checked = consent.marketing;
         cookieModal.classList.add('is-open');
         cookieModal.setAttribute('aria-hidden', 'false');
     }
@@ -497,10 +492,9 @@
         cookieBanner.className = 'uc-cookie-banner';
         cookieBanner.innerHTML = '' +
             '<div class="uc-cookie-title">We use cookies</div>' +
-            '<p class="uc-cookie-copy">Essential cookies keep the site working (security, your session). With your permission we also use analytics cookies to understand how the site is used. You can opt out now or at any time from Cookie settings in the footer. See our <a href="/cookies">Cookie Policy</a>.</p>' +
+            '<p class="uc-cookie-copy">Essential cookies keep the site working (security and your session). We do not currently use analytics or advertising cookies. You can review your choices at any time from Cookie settings in the footer. See our <a href="/cookies">Cookie Policy</a>.</p>' +
             '<div class="uc-cookie-actions">' +
                 '<button type="button" class="uc-btn uc-btn-text" data-uc-cookie-options>Change options</button>' +
-                '<button type="button" class="uc-btn uc-btn-secondary" data-uc-cookie-optout>Opt out</button>' +
                 '<button type="button" class="uc-btn uc-btn-primary" data-uc-cookie-accept>OK</button>' +
             '</div>';
         document.body.appendChild(cookieBanner);
@@ -508,15 +502,9 @@
         $$('[data-uc-cookie-options]', cookieBanner).forEach(function (button) {
             button.addEventListener('click', openCookieSettings);
         });
-        $$('[data-uc-cookie-optout]', cookieBanner).forEach(function (button) {
-            button.addEventListener('click', function () {
-                writeConsent({ analytics: false, marketing: false });
-                hideCookieBanner();
-            });
-        });
         $$('[data-uc-cookie-accept]', cookieBanner).forEach(function (button) {
             button.addEventListener('click', function () {
-                writeConsent({ analytics: true, marketing: true });
+                writeConsent({ analytics: false, marketing: false });
                 hideCookieBanner();
             });
         });
@@ -533,24 +521,23 @@
                     '<h2 id="uc-cookie-title" class="uc-modal-title">Cookie settings</h2>' +
                     '<button type="button" class="uc-icon-btn" data-uc-cookie-close aria-label="Close cookie settings">&times;</button>' +
                 '</div>' +
-                '<p class="uc-search-hint">Choose which cookies you allow. Essential cookies are required for the site to function.</p>' +
+                '<p class="uc-search-hint">Essential cookies are required for the site to function. We do not currently use analytics or advertising cookies.</p>' +
                 '<div class="uc-cookie-options">' +
                     '<div class="uc-cookie-option">' +
                         '<div><div class="uc-cookie-option-name">Essential</div><div class="uc-cookie-option-note">Always on — required for the site to function.</div></div>' +
                         '<input type="checkbox" checked disabled aria-label="Essential cookies are always on">' +
                     '</div>' +
                     '<div class="uc-cookie-option">' +
-                        '<div><div class="uc-cookie-option-name">Analytics</div><div class="uc-cookie-option-note">Helps us understand how the site is used.</div></div>' +
-                        '<input id="uc-cookie-analytics" type="checkbox" aria-label="Analytics cookies">' +
+                        '<div><div class="uc-cookie-option-name">Analytics</div><div class="uc-cookie-option-note">Not currently enabled.</div></div>' +
+                        '<input id="uc-cookie-analytics" type="checkbox" disabled aria-label="Analytics cookies are not currently enabled">' +
                     '</div>' +
                     '<div class="uc-cookie-option">' +
-                        '<div><div class="uc-cookie-option-name">Marketing</div><div class="uc-cookie-option-note">Used to measure advertising.</div></div>' +
-                        '<input id="uc-cookie-marketing" type="checkbox" aria-label="Marketing cookies">' +
+                        '<div><div class="uc-cookie-option-name">Marketing</div><div class="uc-cookie-option-note">Not currently enabled.</div></div>' +
+                        '<input id="uc-cookie-marketing" type="checkbox" disabled aria-label="Marketing cookies are not currently enabled">' +
                     '</div>' +
                 '</div>' +
                 '<div class="uc-cookie-actions" style="justify-content:flex-end">' +
-                    '<button type="button" class="uc-btn uc-btn-secondary" data-uc-cookie-close>Cancel</button>' +
-                    '<button type="button" class="uc-btn uc-btn-primary" id="uc-cookie-save">Save choices</button>' +
+                    '<button type="button" class="uc-btn uc-btn-secondary" data-uc-cookie-close>Close</button>' +
                 '</div>' +
             '</div>';
         document.body.appendChild(cookieModal);
@@ -558,20 +545,6 @@
         $$('[data-uc-cookie-close]', cookieModal).forEach(function (element) {
             element.addEventListener('click', closeCookieSettings);
         });
-
-        var save = $('#uc-cookie-save', cookieModal);
-        if (save) {
-            save.addEventListener('click', function () {
-                var analytics = $('#uc-cookie-analytics', cookieModal);
-                var marketing = $('#uc-cookie-marketing', cookieModal);
-                writeConsent({
-                    analytics: !!(analytics && analytics.checked),
-                    marketing: !!(marketing && marketing.checked)
-                });
-                closeCookieSettings();
-                hideCookieBanner();
-            });
-        }
 
         $$('button').forEach(function (button) {
             if (button.textContent.trim() === 'Cookie settings') {

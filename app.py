@@ -74,6 +74,15 @@ except ImportError as e:
     app.config['MAIL_PASSWORD'] = os.environ.get('MAIL_PASSWORD', '')
     app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER', '')
 
+# Session cookie hardening. In production (Vercel) the app is served over HTTPS,
+# so the session cookie can be marked Secure. Local HTTP development stays usable.
+app.config.setdefault('SESSION_COOKIE_HTTPONLY', True)
+app.config.setdefault('SESSION_COOKIE_SAMESITE', 'Lax')
+app.config['SESSION_COOKIE_SECURE'] = (
+    os.environ.get('SESSION_COOKIE_SECURE') == '1'
+    or os.environ.get('VERCEL_ENV') == 'production'
+)
+
 # 初始化 Babel - Flask-Babel 4.0.0 的正确方式
 babel = Babel(app)
 
@@ -849,7 +858,7 @@ PAGE_META = {
     },
     'cookies': {
         'page_title': 'Cookies policy | UniChip Tech',
-        'page_description': 'How this site uses cookies and similar storage, and how to control optional analytics and marketing choices.',
+        'page_description': 'How UniChip uses essential storage and records cookie choices. We do not currently use analytics or advertising cookies.',
         'page_canonical': 'https://www.unichip.hk/cookies',
     },
 }
