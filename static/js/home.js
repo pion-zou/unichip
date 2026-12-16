@@ -30,6 +30,7 @@
         Sourcing: [
             ['Manufacturers', '/manufacturers'],
             ['Categories', '/categories'],
+            ['Line card', '/line-card'],
             ['Obsolete & allocated', '/categories#eol'],
             ['Quality grades', '/categories#auto']
         ],
@@ -37,6 +38,7 @@
             ['Verification process', '/verification'],
             ['Lab equipment', '/verification#tests'],
             ['Certificate of conformance', '/verification#coc'],
+            ['Quality control', '/quality-control'],
             ['Logistics & fulfillment', '/logistics'],
             ['Export compliance', '/export-compliance']
         ],

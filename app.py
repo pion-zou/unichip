@@ -782,23 +782,17 @@ def index():
 # 1. ABOUT US 页面路由
 @app.route('/about')
 def about():
-    search_form = SearchForm()  # 复用搜索表单（若页面需要）
-    contact_form = ContactForm()  # 复用联系表单（若页面需要）
-    return render_template('about.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
+    return render_template('about.html', **PAGE_META['about'])
 
 # 2. LINE CARD 页面路由
 @app.route('/line-card')
 def line_card():
-    search_form = SearchForm()
-    contact_form = ContactForm()
-    return render_template('line-card.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
+    return render_template('line-card.html', **PAGE_META['line-card'])
 
 # 3. QUALITY CONTROL 页面路由
 @app.route('/quality-control')
 def quality_control():
-    search_form = SearchForm()
-    contact_form = ContactForm()
-    return render_template('quality-control.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
+    return render_template('quality-control.html', **PAGE_META['quality-control'])
 
 # 4. CONTACT US 页面路由
 @app.route('/contact')
@@ -811,6 +805,21 @@ def contact_page():  # 注意：原已有/contact POST路由，这里用GET渲�
 
 # 5. CMS-style pages copied from the reference site (English only)
 PAGE_META = {
+    'about': {
+        'page_title': 'About us — independent semiconductor distributor | UniChip Tech',
+        'page_description': 'UniChip Tech is an independent semiconductor distributor serving OEMs, ODMs and procurement teams. We source active, passive and connector components to order.',
+        'page_canonical': 'https://www.unichip.hk/about',
+    },
+    'line-card': {
+        'page_title': 'Line card — active, passive and connector components | UniChip Tech',
+        'page_description': "Browse UniChip's line card of active, passive and connector product lines. Send the part number or BOM for availability and documentation.",
+        'page_canonical': 'https://www.unichip.hk/line-card',
+    },
+    'quality-control': {
+        'page_title': 'Quality control — measurement, programming and inspection | UniChip Tech',
+        'page_description': 'UniChip quality control: measurement, programming, solderability testing, microscopy, I-V curve tracing and X-ray inspection. Inspection photos and documentation on request.',
+        'page_canonical': 'https://www.unichip.hk/quality-control',
+    },
     'manufacturers': {
         'page_title': 'Manufacturers — electronic components by brand | UniChip Tech',
         'page_description': 'Browse our electronic components catalog by manufacturer, or send an MPN and we source it to order. Independent distributor; verification available on any line.',

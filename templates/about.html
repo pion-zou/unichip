@@ -1,325 +1,194 @@
-<!-- templates/about.html -->
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ _('ABOUT US') }} | {{ _('UniChip 电子芯片库存查询') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f8f9fa;
-        }
-
-        .navbar-brand {
-            font-weight: bold;
-            font-size: 1.5rem;
-        }
-
-        .navbar-nav .nav-link {
-            color: #0066cc;
-            font-weight: 500;
-            padding: 0.5rem 1rem;
-        }
-
-        .navbar-nav .nav-link:hover {
-            color: #0052a3;
-        }
-
-        .navbar-nav .nav-link.active {
-            color: #123F7A;
-            border-bottom: 2px solid #123F7A;
-        }
-
-        .navbar-nav .nav-item {
-            margin-right: 1rem;
-        }
-
-        .navbar-nav .nav-item:last-child {
-            margin-right: 0;
-        }
-
-        /* 轮播图样式 */
-        .carousel {
-            height: 500px;
-            /* 设置轮播图总高度 */
-        }
-
-        .carousel-inner {
-            height: 100%;
-        }
-
-        .carousel-item {
-            height: 100%;
-        }
-
-        .carousel-image-container {
-            height: 85%;
-            /* 图片容器高度 */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .carousel-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            /* 居中缩放裁剪 */
-            object-position: center;
-        }
-
-        /* 垂直滚动样式 */
-        .carousel-slide .carousel-inner {
-            transition: transform 0.6s ease-in-out;
-        }
-
-        .carousel-slide .carousel-item {
-            transition: transform 0.6s ease-in-out;
-        }
-
-        /* 垂直方向的控制按钮 */
-        .carousel-control-prev,
-        .carousel-control-next {
-            width: 15%;
-        }
-
-        .carousel-control-prev-icon,
-        .carousel-control-next-icon {
-            height: 50px;
-            width: 50px;
-        }
-
-        /* 轮播图标题样式 */
-        .carousel-caption {
-            background-color: transparent;
-            padding: 10px;
-            bottom: 0;
-            left: 0;
-            right: auto;
-            text-align: left;
-            position: absolute;
-            margin: 0;
-            width: auto;
-        }
-
-        .card-header {
-            font-size: 1.25rem;
-            font-weight: bold;
-        }
-
-        .chip-details {
-            background-color: #f8f9fa;
-            border-radius: 5px;
-            padding: 15px;
-            margin-top: 15px;
-        }
-
-        .stock-badge {
-            font-size: 0.9rem;
-            padding: 5px 10px;
-        }
-
-        footer {
-            margin-top: 50px;
-            padding: 20px 0;
-            background-color: #343a40;
-        }
-
-        /* ABOUT US 页面特有样式 */
-        .about-hero {
-            width: 100%;
-            overflow: hidden;
-            height: 1000px;
-            /* 设置容器高度为当前的一半 */
-        }
-
-        .about-hero img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            /* 保持图片比例并覆盖整个容器 */
-        }
-
-        /* 响应式调整 */
-        @media (max-width: 768px) {
-            .about-content .col-md-6 {
-                margin-bottom: 30px;
-            }
-
-            .about-content .col-md-6:last-child {
-                margin-bottom: 0;
-            }
-
-            .about-content .col-md-6 div {
-                padding: 0 !important;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- 导航栏 -->
-    <div style="height: 2px; background-color: #123F7A; margin-top: 0px;">
+{% extends "uc_base.html" %}
+{% block content %}
+<section class="relative border-b border-line bg-white overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 pcb-grid opacity-60"></div>
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white"></div>
+    <div aria-hidden="true" class="absolute -top-32 -right-32 h-[420px] w-[420px] rounded-full" style="background:radial-gradient(closest-side, rgba(30,95,191,0.08), transparent 70%)"></div>
+    <div class="mx-auto max-w-content px-6 md:px-10 relative pt-10 md:pt-12 pb-14 md:pb-16">
+        <div class="mb-6">
+            <nav aria-label="Breadcrumb">
+                <ol class="flex items-center gap-1.5 text-[12px] text-muted mono min-w-0">
+                    <li class="flex items-center gap-1.5 shrink-0"><a class="hover:text-ink" href="/">HOME</a></li>
+                    <li class="flex items-center gap-1.5 shrink-0">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60 shrink-0" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
+                        <span class="text-ink truncate" aria-current="page">ABOUT</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-10 items-end">
+            <div class="lg:col-span-8">
+                <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">ABOUT UNICHIP</span></div>
+                <h1 class="mt-4 font-semibold tracking-tightest text-[36px] md:text-[52px] leading-[1.05] text-ink">An independent distributor built for hard-to-find parts.</h1>
+                <p class="mt-5 text-[17px] leading-[1.55] text-ink2 max-w-2xl">UniChip Tech is an independent semiconductor distributor serving OEMs, ODMs and procurement teams. We source components across active, passive and connector lines — with quality control and documentation on request.</p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <button type="button" class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-11 px-5 text-[14.5px] bg-accent hover:bg-[#174e9c] active:bg-[#143f7d] text-white border border-accent shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+                        <span>Submit RFQ</span>
+                        <span class="-mr-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg></span>
+                    </button>
+                    <a class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-11 px-5 text-[14.5px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2" href="/contact">
+                        <span>Contact us</span>
+                        <span class="-mr-0.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg></span>
+                    </a>
+                </div>
+            </div>
+            <div class="lg:col-span-4">
+                <div class="grid grid-cols-2 gap-px bg-line border border-line rounded-md overflow-hidden">
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">Line card</div><div class="mt-1.5 text-[12px] text-muted">Active · passive · connectors</div></div>
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">Global network</div><div class="mt-1.5 text-[12px] text-muted">Sourcing</div></div>
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">On request</div><div class="mt-1.5 text-[12px] text-muted">Verification</div></div>
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">~1 business day</div><div class="mt-1.5 text-[12px] text-muted">Quotes</div></div>
+                </div>
+            </div>
+        </div>
     </div>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
-        <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="fas fa-microchip"></i>
+</section>
+
+<section id="story" class="border-b border-line bg-white">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-16 md:py-20">
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7">
+                <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">OUR STORY</span></div>
+                <h2 class="mt-3 font-semibold tracking-tightest text-[28px] md:text-[36px] leading-[1.1] text-ink">Who we are.</h2>
+                <p class="mt-4 text-[15.5px] text-ink2 leading-[1.65] max-w-2xl">UniChip stands as a trusted independent distributor, catering to a diverse range of high-growth markets such as Consumer Electronics, Internet of Things (IoT), Automotive Electronics, Industrial Control, Medical Devices, Smart Metering, and Aerospace &amp; Defense.</p>
+                <p class="mt-4 text-[15.5px] text-ink2 leading-[1.65] max-w-2xl">Committed to delivering exceptional value to global OEMs and ODMs, we specialize in offering tailored procurement solutions, reliable supply chain support, and competitive sourcing services. Our core advantage lies in our deep industry expertise, extensive global supplier network, and unwavering commitment to quality — enabling us to be the trusted, go-to supply partner for manufacturers seeking efficiency, reliability, and long-term collaboration.</p>
+                <div class="mt-6 flex flex-wrap gap-2">
+                    <span class="inline-flex items-center rounded-[4px] border px-2 h-6 text-[11px] font-medium tracking-wide whitespace-nowrap bg-transparent text-ink2 border-line">Consumer Electronics</span>
+                    <span class="inline-flex items-center rounded-[4px] border px-2 h-6 text-[11px] font-medium tracking-wide whitespace-nowrap bg-transparent text-ink2 border-line">IoT</span>
+                    <span class="inline-flex items-center rounded-[4px] border px-2 h-6 text-[11px] font-medium tracking-wide whitespace-nowrap bg-transparent text-ink2 border-line">Automotive</span>
+                    <span class="inline-flex items-center rounded-[4px] border px-2 h-6 text-[11px] font-medium tracking-wide whitespace-nowrap bg-transparent text-ink2 border-line">Industrial</span>
+                    <span class="inline-flex items-center rounded-[4px] border px-2 h-6 text-[11px] font-medium tracking-wide whitespace-nowrap bg-transparent text-ink2 border-line">Medical</span>
+                    <span class="inline-flex items-center rounded-[4px] border px-2 h-6 text-[11px] font-medium tracking-wide whitespace-nowrap bg-transparent text-ink2 border-line">Aerospace &amp; Defense</span>
+                </div>
+            </div>
+            <div class="lg:col-span-5">
+                <img src="{{ url_for('static', filename='images/about/slide.png') }}" alt="UniChip team" class="w-full rounded-md border border-line object-cover" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="mission" class="border-b border-line bg-surface/60">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-16 md:py-20">
+        <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">OUR MISSION</span></div>
+        <h2 class="mt-3 font-semibold tracking-tightest text-[28px] md:text-[36px] leading-[1.1] text-ink max-w-3xl">Customer first is our only way to do business.</h2>
+        <div class="mt-8 grid md:grid-cols-2 gap-4">
+            <div class="rounded-md border border-line bg-white p-6">
+                <div class="text-[16px] font-semibold text-ink">Our mission</div>
+                <p class="mt-2 text-[14.5px] text-ink2 leading-[1.7]">Saving time and cost for our customers is our primary goal. We help locate the parts you need and find solutions for hard-to-find and obsolete components.</p>
+            </div>
+            <div class="rounded-md border border-line bg-white p-6">
+                <div class="text-[16px] font-semibold text-ink">How we work</div>
+                <p class="mt-2 text-[14.5px] text-ink2 leading-[1.7]">Our guiding slogan, “Enjoy work, embrace growth”, reflects our commitment to a supportive workplace where every team member has clear opportunities and mutual respect.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="border-b border-line bg-white">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-16 md:py-20">
+        <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">WHAT WE DO</span></div>
+        <h2 class="mt-3 font-semibold tracking-tightest text-[28px] md:text-[36px] leading-[1.1] text-ink">Active, passive and connector lines.</h2>
+        <p class="mt-4 text-[15.5px] text-ink2 leading-[1.65] max-w-2xl">Our line card covers active, passive and connector products from manufacturers and suppliers worldwide. Send us the part number or your BOM and we will review availability and documentation.</p>
+        <div class="mt-8 grid sm:grid-cols-3 gap-4">
+            <a class="group rounded-md border border-line bg-white p-5 transition hover:border-ink2" href="/line-card#active">
+                <div class="mono text-[11px] text-muted tracking-widest">ACTIVE</div>
+                <div class="mt-3 text-[17px] font-semibold text-ink">Active components</div>
+                <p class="mt-2 text-[13.5px] text-ink2 leading-[1.6]">ICs, microcontrollers, memory, logic, analog, power and RF devices.</p>
+                <div class="mt-4 text-[12.5px] text-accent">View line card →</div>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" aria-current="page" href="/">{{ _('HOME') }}</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle active" href="/about" id="aboutDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            {{ _('ABOUT US') }}
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="aboutDropdown">
-                            <li><a class="dropdown-item" href="/about">{{ _('About UniChip') }}</a></li>
-                            <li><a class="dropdown-item" href="/about#mission">{{ _('Our Mission') }}</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="/line-card" id="lineCardDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            {{ _('LINE CARD') }}
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="lineCardDropdown">
-                            <li><a class="dropdown-item" href="/line-card">{{ _('Active') }}</a></li>
-                            <li><a class="dropdown-item" href="/line-card#passive">{{ _('Passive') }}</a></li>
-                            <li><a class="dropdown-item" href="/line-card#connector">{{ _('Connector') }}</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/quality-control">
-                            {{ _('QUALITY CONTROL') }}
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/contact">{{ _('CONTACT US') }}</a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button"
-                            data-bs-toggle="dropdown">
-                            {{ _('语言') }}
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('set_language', lang='en') }}">English</a>
-                            </li>
-                            <li><a class="dropdown-item" href="{{ url_for('set_language', lang='fr') }}">Français</a>
-                            </li>
-                            <li><a class="dropdown-item" href="{{ url_for('set_language', lang='ja') }}">日本語</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('set_language', lang='zh') }}">中文</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('set_language', lang='ru') }}">Русский</a>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
+            <a class="group rounded-md border border-line bg-white p-5 transition hover:border-ink2" href="/line-card#passive">
+                <div class="mono text-[11px] text-muted tracking-widest">PASSIVE</div>
+                <div class="mt-3 text-[17px] font-semibold text-ink">Passive components</div>
+                <p class="mt-2 text-[13.5px] text-ink2 leading-[1.6]">Capacitors, resistors, inductors, filters, crystals and protection devices.</p>
+                <div class="mt-4 text-[12.5px] text-accent">View line card →</div>
+            </a>
+            <a class="group rounded-md border border-line bg-white p-5 transition hover:border-ink2" href="/line-card#connector">
+                <div class="mono text-[11px] text-muted tracking-widest">CONNECTOR</div>
+                <div class="mt-3 text-[17px] font-semibold text-ink">Connectors</div>
+                <p class="mt-2 text-[13.5px] text-ink2 leading-[1.6]">Board-to-board, wire-to-board, I/O and cable connector solutions.</p>
+                <div class="mt-4 text-[12.5px] text-accent">View line card →</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section id="quality" class="border-b border-line bg-surface/60">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-16 md:py-20">
+        <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">QUALITY APPROACH</span></div>
+        <h2 class="mt-3 font-semibold tracking-tightest text-[28px] md:text-[36px] leading-[1.1] text-ink max-w-3xl">Quality control is part of every order.</h2>
+        <p class="mt-4 text-[15.5px] text-ink2 leading-[1.65] max-w-2xl">We check markings, leads and package integrity, and can arrange third-party testing and certification through accredited laboratories on request. Our inspection and documentation scope is confirmed for each order.</p>
+        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-md border border-line bg-white p-4">
+                <img src="{{ url_for('static', filename='images/quality/1.png') }}" alt="Measurement, programming and solderability equipment" class="w-full h-40 object-contain" loading="lazy">
+                <div class="mt-3 text-[14px] font-semibold text-ink leading-snug">Measurement, Programming &amp; Solderability</div>
+                <p class="mt-1 text-[12.5px] text-muted leading-[1.55]">High-precision measurement, programming and solderability test equipment.</p>
+            </div>
+            <div class="rounded-md border border-line bg-white p-4">
+                <img src="{{ url_for('static', filename='images/quality/2.png') }}" alt="Metallurgical microscope" class="w-full h-40 object-contain" loading="lazy">
+                <div class="mt-3 text-[14px] font-semibold text-ink leading-snug">Metallurgical Microscope</div>
+                <p class="mt-1 text-[12.5px] text-muted leading-[1.55]">Microscope inspection for surface, marking and package analysis.</p>
+            </div>
+            <div class="rounded-md border border-line bg-white p-4">
+                <img src="{{ url_for('static', filename='images/quality/3.png') }}" alt="I/V curve tracer" class="w-full h-40 object-contain" loading="lazy">
+                <div class="mt-3 text-[14px] font-semibold text-ink leading-snug">I/V Curve Tracer</div>
+                <p class="mt-1 text-[12.5px] text-muted leading-[1.55]">Current-voltage curve tracing for device characteristic analysis.</p>
+            </div>
+            <div class="rounded-md border border-line bg-white p-4">
+                <img src="{{ url_for('static', filename='images/quality/4.png') }}" alt="X-ray inspection equipment" class="w-full h-40 object-contain" loading="lazy">
+                <div class="mt-3 text-[14px] font-semibold text-ink leading-snug">X-Ray Machines</div>
+                <p class="mt-1 text-[12.5px] text-muted leading-[1.55]">X-ray inspection for internal structure and bond-wire checks.</p>
             </div>
         </div>
-    </nav>
-
-    <!-- 导航栏下长图 -->
-    <div class="about-hero">
-        <img src="/static/images/about/top.png" alt="About UniChip" class="img-fluid w-100">
+        <div class="mt-8 flex flex-wrap gap-3">
+            <a class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-10 px-4 text-[13.5px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2" href="/quality-control">Quality control details</a>
+            <a class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-10 px-4 text-[13.5px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2" href="/verification">Verification process</a>
+        </div>
     </div>
+</section>
 
-    <!-- 第二部分内容 -->
-    <div class="about-content" style="padding: 50px 0;">
-        <div class="container">
-            <div class="row">
-                <!-- 左侧图片 -->
-                <div class="col-md-6">
-                    <img src="/static/images/about/slide.png" alt="UniChip Team" class="img-fluid">
+<section id="operations" class="border-b border-line bg-white">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-16 md:py-20">
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7">
+                <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">OPERATIONS</span></div>
+                <h2 class="mt-3 font-semibold tracking-tightest text-[28px] md:text-[36px] leading-[1.1] text-ink">Based in Hong Kong. Serving customers worldwide.</h2>
+                <p class="mt-4 text-[15.5px] text-ink2 leading-[1.65] max-w-2xl">Our team handles sourcing, quoting and coordination from our office in Kowloon. We work with customers across Asia, Europe and North America.</p>
+                <div class="mt-6 space-y-2 text-[14px] text-ink2">
+                    <p><strong class="text-ink">Address:</strong> UNIT 11, 9/F THE CLOUD NO.111 TUNG CHAU ST TAI KOK TSUI, Kowloon, Hong Kong</p>
+                    <p><strong class="text-ink">Email:</strong> <a class="text-accent" href="mailto:peggy@unichip.hk">peggy@unichip.hk</a></p>
+                    <p><strong class="text-ink">Phone:</strong> <a class="text-accent" href="tel:+85263624234">+852 6362 4234</a></p>
+                    <p><strong class="text-ink">Office hours:</strong> Monday–Friday · business hours</p>
                 </div>
-                <!-- 右侧文案 -->
-                <div class="col-md-6">
-                    <div style="padding: 0 50px;">
-                        <h2 id="about" style="font-size: 2.5rem; font-weight: 700; margin-bottom: 40px; color: #333;">
-                            {{ _('About UniChip') }}
-                        </h2>
-                        <p style="font-size: 1.1rem; line-height: 1.8; color: #666; margin-bottom: 30px;">
-                            <span style="color: #0052a3; font-weight: bold;">UniChip</span> {{ _('stands as a
-                            trusted independent distributor, catering to a diverse range of high-growth markets such as
-                            Consumer Electronics, Internet of Things (IoT), Automotive Electronics, Industrial Control,
-                            Medical Devices, Smart Metering, and Aerospace & Defense. Committed to delivering
-                            exceptional value to global OEMs and ODMs, we specialize in offering tailored procurement
-                            solutions, reliable supply chain support, and competitive sourcing services. Our core
-                            advantage lies in our deep industry expertise, extensive global supplier network, and
-                            unwavering commitment to quality—enabling us to be the trusted, go-to supply partner for
-                            manufacturers seeking efficiency, reliability, and long-term collaboration.') }}
-                        </p>
-                        <h3 id="mission" style="font-size: 2rem; font-weight: 600; margin-bottom: 30px; color: #333;">
-                            {{ _('Our Mission') }}
-                        </h3>
-                        <p style="font-size: 1.1rem; line-height: 1.8; color: #666; margin-bottom: 30px;">
-                            {{ _('Customer First is our only way to do business. Saving time and cost for our customer
-                            is our primary goal. Our mission is to help locate All chips you want, and find solution to
-                            your hard to find and obsolete parts.') }}
-                        </p>
-                        <p style="font-size: 1.1rem; line-height: 1.8; color: #666;">
-                            {{ _('Our guiding slogan, "Enjoy work, embrace growth", underscores our commitment to
-                            fostering a fulfilling, supportive workplace where every team member benefits from clear
-                            career advancement paths and a culture of mutual respect.') }}
-                        </p>
-                    </div>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-10 px-4 text-[13.5px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2" href="/contact">Contact us</a>
+                    <a class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-10 px-4 text-[13.5px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2" href="/line-card">View line card</a>
                 </div>
+            </div>
+            <div class="lg:col-span-5">
+                <img src="{{ url_for('static', filename='images/about/top.png') }}" alt="Hong Kong" class="w-full rounded-md border border-line object-cover" loading="lazy">
             </div>
         </div>
     </div>
+</section>
 
-    <!-- 页脚 -->
-    <footer class="bg-dark text-white">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                    <h5>UniChip Tech</h5>
-                    <p>{{ _('专业的电子元器件供应商') }}</p>
-                    <p>{{ _('提供各类芯片库存查询和采购服务') }}</p>
-                </div>
-                <div class="col-md-6 text-end">
-                    <h5>{{ _('联系我们') }}</h5>
-                    <p>{{ _('邮箱') }}: peggy@unichip.hk</p>
-                    <p>{{ _('电话') }}: +852-63624234</p>
-                </div>
+<section class="relative bg-ink text-white overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 pcb-grid-dark"></div>
+    <div class="mx-auto max-w-content px-6 md:px-10 relative py-14 md:py-16">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+                <div class="flex items-center gap-2 text-white/60"><span class="inline-block h-px w-6 bg-white/30"></span><span class="monocap">TALK TO US</span></div>
+                <h2 class="mt-3 font-semibold tracking-tightest text-[26px] md:text-[34px] leading-[1.1]">Want to talk to one of us, not a chatbot?</h2>
+                <p class="mt-3 text-[15px] text-white/70 max-w-xl">Send the RFQ and our purchasing team will reply, typically within one business day. Or use the contact page for everything else.</p>
             </div>
-            <hr class="bg-light">
-            <div class="text-center">
-                <p class="mb-0">&copy; 2023 UniChip Tech. {{ _('保留所有权利.') }}</p>
-                <p class="mt-2">
-                    <a href="/admin/login" class="text-white-50">{{ _('管理员登录') }}</a>
-                </p>
+            <div class="flex flex-wrap gap-3">
+                <button type="button" class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-12 px-6 text-[15px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#2563EB]">
+                    <span>Submit RFQ</span>
+                    <span class="-mr-0.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg></span>
+                </button>
+                <a href="/contact" class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-12 px-6 text-[15px] bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/50">Contact us</a>
             </div>
         </div>
-    </footer>
-
-    <!-- 脚本 -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
-
-    <script>
-        // 获取翻译
-        const trans = document.getElementById('translations')?.dataset || {};
-
-        // 获取CSRF令牌
-        function getCSRFToken() {
-            const csrfInput = document.getElementById('csrf_token');
-            return csrfInput ? csrfInput.value : '';
-        }
-    </script>
-</body>
-
-</html>
+    </div>
+</section>
+{% endblock %}
