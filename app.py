@@ -10,13 +10,15 @@ if current_dir not in sys.path:
     sys.path.insert(0, current_dir)
 
 from datetime import datetime
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session
+from io import BytesIO
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session, send_file
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from wtforms import StringField, IntegerField, TextAreaField, PasswordField, EmailField, FloatField
 from wtforms.validators import DataRequired, Email, NumberRange
 from flask_babel import Babel, gettext as _
+from sqlalchemy.orm import deferred
 
 import digikey  # 本项目的 Digi-Key 客户端（独立应用，与第三方无关）
 
@@ -82,6 +84,11 @@ app.config['SESSION_COOKIE_SECURE'] = (
     os.environ.get('SESSION_COOKIE_SECURE') == '1'
     or os.environ.get('VERCEL_ENV') == 'production'
 )
+# BOM uploads are stored in the database. Keep the request body below Vercel's
+# serverless limit and enforce a smaller file limit in the RFQ endpoint.
+app.config.setdefault('MAX_CONTENT_LENGTH', 4 * 1024 * 1024)
+BOM_MAX_BYTES = 3 * 1024 * 1024
+BOM_EXTENSIONS = {'.csv', '.xls', '.xlsx', '.pdf', '.txt'}
 
 # 初始化 Babel - Flask-Babel 4.0.0 的正确方式
 babel = Babel(app)
@@ -174,6 +181,19 @@ class QuoteRequest(db.Model):
             'message': self.message,
             'created_at': self.created_at.strftime('%Y-%m-%d %H:%M') if self.created_at else None,
         }
+
+
+class QuoteBom(db.Model):
+    """A BOM attached to a quote request. The blob is stored in Neon and is
+    intentionally deferred so admin list pages do not pull megabytes of files."""
+    id = db.Column(db.Integer, primary_key=True)
+    quote_id = db.Column(db.Integer, db.ForeignKey('quote_request.id'), nullable=False, index=True)
+    filename = db.Column(db.String(255), nullable=False)
+    content_type = db.Column(db.String(120))
+    size = db.Column(db.Integer)
+    data = deferred(db.Column(db.LargeBinary, nullable=False))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    quote = db.relationship('QuoteRequest', backref=db.backref('boms', lazy='selectin'))
 
 
 COMPANY_TYPES = [
@@ -271,23 +291,28 @@ with app.app_context():
 
             # 确保有默认的邮箱设置
             if not Setting.query.filter_by(key='email_recipient').first():
-                default_email = app.config.get('MAIL_USERNAME', '395610992@qq.com')
+                default_email = app.config.get('MAIL_USERNAME', 'peggy@unichip.hk') or 'peggy@unichip.hk'
                 setting = Setting(key='email_recipient', value=default_email)
                 db.session.add(setting)
                 db.session.commit()
                 print("已创建默认邮箱设置。")
 
-            # 检查是否有示例抄送邮箱数据
-            if EmailCC.query.count() == 0:
-                # 可以添加一些示例抄送邮箱
-                sample_cc_emails = [
-                    EmailCC(email='backup1@example.com', is_active=True),
-                    EmailCC(email='backup2@example.com', is_active=True),
-                ]
-                for cc_email in sample_cc_emails:
-                    db.session.add(cc_email)
-                db.session.commit()
-                print("已添加示例抄送邮箱数据")
+            # 清理旧版本留下的占位抄送邮箱，并把旧 QQ 收件地址迁到业务邮箱。
+            try:
+                placeholders = EmailCC.query.filter(
+                    EmailCC.email.in_(['backup1@example.com', 'backup2@example.com'])
+                ).all()
+                for cc_email in placeholders:
+                    db.session.delete(cc_email)
+                old_recipient = Setting.query.filter_by(
+                    key='email_recipient', value='395610992@qq.com').first()
+                if old_recipient:
+                    old_recipient.value = 'peggy@unichip.hk'
+                if placeholders or old_recipient:
+                    db.session.commit()
+            except Exception as cleanup_error:
+                db.session.rollback()
+                print("邮箱配置清理失败: %s" % cleanup_error)
 
             # 添加一些示例芯片数据（如果数据库为空）
             if Chip.query.count() == 0:
@@ -314,9 +339,9 @@ with app.app_context():
 def get_email_recipient():
     try:
         setting = Setting.query.filter_by(key='email_recipient').first()
-        return setting.value if setting else app.config.get('MAIL_USERNAME', '395610992@qq.com')
+        return setting.value if setting else (app.config.get('MAIL_USERNAME') or 'peggy@unichip.hk')
     except Exception:
-        return app.config.get('MAIL_USERNAME', '395610992@qq.com')
+        return app.config.get('MAIL_USERNAME') or 'peggy@unichip.hk'
 
 
 def get_email_cc_list():
@@ -687,25 +712,47 @@ def api_part():
 
 @app.route('/api/quote', methods=['POST'])
 def api_quote():
-    """接收询价：写库 + 发内部提醒邮件。"""
+    """Receive an RFQ and optionally a BOM, store it, then email the team."""
     data = request.get_json(silent=True) or request.form
+    bom_file = request.files.get('bom')
 
     # 询价页不设蜜罐：丢一单真询价的代价远高于偶尔的机器人。
     # 这里只保留「最短填写时间」和频率限制。
     if _too_fast('quote', minimum=1):
-        return jsonify({'error': '提交过快，请稍后重试'}), 429
+        return jsonify({'error': 'Form submitted too quickly. Please try again.'}), 429
 
     if _rate_exceeded('quote'):
-        return jsonify({'error': '提交过于频繁，请稍后再试'}), 429
+        return jsonify({'error': 'Too many submissions. Please try again later.'}), 429
 
     mpn = (data.get('mpn') or '').strip()[:120]
     name = (data.get('name') or '').strip()[:100]
     email = (data.get('email') or '').strip()[:120]
+    has_bom = bool(bom_file and (bom_file.filename or '').strip())
 
-    if not mpn or not name or not email:
-        return jsonify({'error': '型号、姓名、邮箱为必填'}), 400
+    if not name or not email:
+        return jsonify({'error': 'Name and email are required.'}), 400
+    if not mpn and not has_bom:
+        return jsonify({'error': 'Please provide a part number or upload a BOM.'}), 400
     if '@' not in email or '.' not in email.split('@')[-1]:
-        return jsonify({'error': '邮箱格式不正确'}), 400
+        return jsonify({'error': 'Please enter a valid email address.'}), 400
+
+    bom_filename = ''
+    bom_content_type = ''
+    bom_data = b''
+    if has_bom:
+        raw_name = os.path.basename((bom_file.filename or '').replace('\\', '/')).strip()[:255]
+        ext = os.path.splitext(raw_name)[1].lower()
+        if ext not in BOM_EXTENSIONS:
+            return jsonify({'error': 'Unsupported BOM file type. Upload CSV, XLSX, XLS, PDF or TXT.'}), 400
+        bom_data = bom_file.read(BOM_MAX_BYTES + 1)
+        if not bom_data:
+            return jsonify({'error': 'The uploaded BOM file is empty.'}), 400
+        if len(bom_data) > BOM_MAX_BYTES:
+            return jsonify({'error': 'BOM file is too large. Maximum size is 3 MB.'}), 400
+        bom_filename = raw_name or ('bom' + ext)
+        bom_content_type = (bom_file.mimetype or 'application/octet-stream')[:120]
+
+    mpn = mpn or 'BOM upload'
 
     quantity = None
     raw_quantity = (str(data.get('quantity') or '')).strip()
@@ -745,8 +792,23 @@ def api_quote():
         message=(data.get('message') or '').strip(),
     )
 
-    db.session.add(quote)
-    db.session.commit()
+    try:
+        db.session.add(quote)
+        db.session.flush()
+        if has_bom:
+            db.session.add(QuoteBom(
+                quote_id=quote.id,
+                filename=bom_filename,
+                content_type=bom_content_type,
+                size=len(bom_data),
+                data=bom_data,
+            ))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('Could not save quote request')
+        return jsonify({'error': 'Could not save your request. Please try again.'}), 500
+
     _record_hit('quote')
 
     try:
@@ -759,7 +821,12 @@ def api_quote():
 # CSRF错误处理
 @app.errorhandler(CSRFError)
 def handle_csrf_error(e):
-    return jsonify({'error': 'CSRF验证失败，请刷新页面重试'}), 400
+    return jsonify({'error': 'Your session expired. Please refresh the page and try again.'}), 400
+
+
+@app.errorhandler(413)
+def handle_request_too_large(e):
+    return jsonify({'error': 'Upload too large. Maximum BOM size is 3 MB.'}), 413
 
 
 # 语言设置路由
@@ -794,6 +861,12 @@ def line_card():
 def quality_control():
     return render_template('quality-control.html', **PAGE_META['quality-control'])
 
+# Full RFQ form with BOM upload
+@app.route('/quote')
+def quote_page():
+    _mark_form_start('quote')
+    return render_template('quote.html', company_types=COMPANY_TYPES, **PAGE_META['quote'])
+
 # 4. CONTACT US 页面路由
 @app.route('/contact')
 def contact_page():  # 注意：原已有/contact POST路由，这里用GET渲染页面，避免冲突
@@ -809,6 +882,11 @@ PAGE_META = {
         'page_title': 'About us — independent semiconductor distributor | UniChip Tech',
         'page_description': 'UniChip Tech is an independent semiconductor distributor serving OEMs, ODMs and procurement teams. We source active, passive and connector components to order.',
         'page_canonical': 'https://www.unichip.hk/about',
+    },
+    'quote': {
+        'page_title': 'Request a quote — RFQ & BOM upload | UniChip Tech',
+        'page_description': 'Send a part number or upload a BOM for a quotation. Our sourcing team reviews availability, lead time and documentation, typically within one business day.',
+        'page_canonical': 'https://www.unichip.hk/quote',
     },
     'line-card': {
         'page_title': 'Line card — active, passive and connector components | UniChip Tech',
@@ -1073,10 +1151,31 @@ def admin_dashboard():
         # 老库可能还没有 is_spam 列；这里给出提示而不是让整页崩掉
         contacts_error = str(error)[:200]
 
+    quotes = []
+    quotes_error = ''
+    try:
+        quotes = QuoteRequest.query.order_by(QuoteRequest.id.desc()).limit(50).all()
+    except Exception as error:
+        quotes_error = str(error)[:200]
+
     return render_template('admin.html', chips=chips, email_form=email_form,
                            email_events=email_events,
                            contacts=contacts, contacts_error=contacts_error,
+                           quotes=quotes, quotes_error=quotes_error,
                            spam_count=sum(1 for item in contacts if getattr(item, 'is_spam', False)))
+
+
+@app.route('/admin/quote-bom/<int:bom_id>')
+def admin_quote_bom(bom_id):
+    if not session.get('admin_logged_in'):
+        return redirect(url_for('admin_login'))
+    bom = QuoteBom.query.get_or_404(bom_id)
+    return send_file(
+        BytesIO(bom.data),
+        as_attachment=True,
+        download_name=bom.filename,
+        mimetype=bom.content_type or 'application/octet-stream',
+    )
 
 
 @app.route('/admin/chip/add', methods=['POST'])

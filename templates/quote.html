@@ -1,0 +1,206 @@
+{% extends "uc_base.html" %}
+{% block content %}
+<section class="relative border-b border-line bg-white overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 pcb-grid opacity-60"></div>
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white"></div>
+    <div aria-hidden="true" class="absolute -top-32 -right-32 h-[420px] w-[420px] rounded-full" style="background:radial-gradient(closest-side, rgba(30,95,191,0.08), transparent 70%)"></div>
+    <div class="mx-auto max-w-content px-6 md:px-10 relative pt-10 md:pt-12 pb-14 md:pb-16">
+        <div class="mb-6">
+            <nav aria-label="Breadcrumb">
+                <ol class="flex items-center gap-1.5 text-[12px] text-muted mono min-w-0">
+                    <li class="flex items-center gap-1.5 shrink-0"><a class="hover:text-ink" href="/">HOME</a></li>
+                    <li class="flex items-center gap-1.5 shrink-0">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60 shrink-0" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
+                        <span class="text-ink truncate" aria-current="page">REQUEST A QUOTE</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-10 items-end">
+            <div class="lg:col-span-8">
+                <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">FULL RFQ</span></div>
+                <h1 class="mt-4 font-semibold tracking-tightest text-[36px] md:text-[52px] leading-[1.05] text-ink">Request a quote.</h1>
+                <p class="mt-5 text-[17px] leading-[1.55] text-ink2 max-w-2xl">Send a single part number or upload a BOM. Our sourcing team will review availability, lead time and documentation, and reply by email.</p>
+            </div>
+            <div class="lg:col-span-4">
+                <div class="grid grid-cols-2 gap-px bg-line border border-line rounded-md overflow-hidden">
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">~1 business day</div><div class="mt-1.5 text-[12px] text-muted">Formal quote</div></div>
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">On request</div><div class="mt-1.5 text-[12px] text-muted">Verification</div></div>
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">3 MB</div><div class="mt-1.5 text-[12px] text-muted">BOM upload</div></div>
+                    <div class="bg-white px-4 py-4"><div class="font-semibold text-[22px] text-ink leading-none tracking-tight">Global</div><div class="mt-1.5 text-[12px] text-muted">Sourcing</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="border-b border-line bg-surface/60">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-16 md:py-20">
+        <div class="grid lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-8">
+                <form id="full-rfq-form" method="post" action="/api/quote" enctype="multipart/form-data" class="rounded-md border border-line bg-white p-5 md:p-6">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="flex items-center justify-between gap-4 mb-5">
+                        <div>
+                            <div class="text-[17px] font-semibold text-ink">RFQ details</div>
+                            <p class="mt-1 text-[13px] text-muted">Fields marked * are required. A part number or a BOM is required.</p>
+                        </div>
+                        <a class="text-[12.5px] text-accent hover:underline whitespace-nowrap" href="/#quick-rfq">Use the quick form</a>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <label class="block sm:col-span-2">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Manufacturer part number</span>
+                                <span class="mono text-[11px] text-muted">MPN · optional if BOM</span>
+                            </div>
+                            <input class="uc-field" type="text" name="mpn" id="full-rfq-mpn" placeholder="e.g. STM32H743ZIT6" autocomplete="off">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Manufacturer</span>
+                                <span class="mono text-[11px] text-muted">brand</span>
+                            </div>
+                            <input class="uc-field" type="text" name="manufacturer" placeholder="e.g. STMicroelectronics" autocomplete="organization">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Quantity</span>
+                                <span class="mono text-[11px] text-muted">units</span>
+                            </div>
+                            <input class="uc-field" type="number" min="1" name="quantity" placeholder="5000">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Target price</span>
+                                <span class="mono text-[11px] text-muted">optional</span>
+                            </div>
+                            <input class="uc-field" type="text" name="target_price" placeholder="e.g. 12.50 USD">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Company</span>
+                                <span class="mono text-[11px] text-muted">optional</span>
+                            </div>
+                            <input class="uc-field" type="text" name="company" placeholder="Your company" autocomplete="organization">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Company type</span>
+                                <span class="mono text-[11px] text-muted">optional</span>
+                            </div>
+                            <select class="uc-field" name="company_type">
+                                <option value="">Select…</option>
+                                {% for value, label in company_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Name <span class="text-err">*</span></span>
+                                <span class="mono text-[11px] text-muted">contact</span>
+                            </div>
+                            <input class="uc-field" type="text" name="name" required autocomplete="name">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Email <span class="text-err">*</span></span>
+                                <span class="mono text-[11px] text-muted">business</span>
+                            </div>
+                            <input class="uc-field" type="email" name="email" required autocomplete="email">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Phone</span>
+                                <span class="mono text-[11px] text-muted">optional</span>
+                            </div>
+                            <input class="uc-field" type="text" name="phone" autocomplete="tel">
+                        </label>
+                        <label class="block">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Country / region</span>
+                                <span class="mono text-[11px] text-muted">optional</span>
+                            </div>
+                            <input class="uc-field" type="text" name="country" autocomplete="country-name">
+                        </label>
+                        <label class="block sm:col-span-2">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">Message</span>
+                                <span class="mono text-[11px] text-muted">optional</span>
+                            </div>
+                            <textarea class="uc-field" name="message" rows="4" placeholder="Delivery target, documentation requirements, preferred INCOTERM, or anything else we should know."></textarea>
+                        </label>
+                        <label class="block sm:col-span-2">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-[12.5px] font-medium text-ink">BOM upload</span>
+                                <span class="mono text-[11px] text-muted">CSV · XLSX · XLS · PDF · TXT · up to 3 MB</span>
+                            </div>
+                            <input class="uc-file" type="file" name="bom" accept=".csv,.xls,.xlsx,.pdf,.txt">
+                            <p class="mt-1.5 text-[12px] text-muted leading-[1.55]">We treat every BOM as confidential. NDA available on request. Only our sourcing team reviews the file.</p>
+                        </label>
+                    </div>
+
+                    <div class="mt-5 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-12 px-6 text-[15px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#2563EB]">
+                            <span>Send RFQ</span>
+                            <span class="-mr-0.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg></span>
+                        </button>
+                        <p class="text-[12px] text-muted leading-snug">By submitting you agree to our <a class="text-accent" href="/terms">terms</a> and <a class="text-accent" href="/privacy">privacy policy</a>.</p>
+                    </div>
+                    <div id="full-rfq-status" class="mt-3 text-[13.5px]" role="status" aria-live="polite"></div>
+                </form>
+            </div>
+
+            <aside class="lg:col-span-4">
+                <div class="lg:sticky lg:top-28 space-y-4">
+                    <div class="rounded-md border border-line bg-white p-5">
+                        <div class="caption">WHAT HAPPENS NEXT</div>
+                        <div class="mt-4 space-y-4">
+                            <div class="flex gap-3">
+                                <div class="mono text-[11px] text-muted tracking-widest mt-1">01</div>
+                                <div><div class="text-[14px] font-semibold text-ink">We review the request</div><p class="mt-1 text-[12.5px] text-ink2 leading-[1.6]">We check the part number or BOM and confirm your requirements.</p></div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="mono text-[11px] text-muted tracking-widest mt-1">02</div>
+                                <div><div class="text-[14px] font-semibold text-ink">We source and verify</div><p class="mt-1 text-[12.5px] text-ink2 leading-[1.6]">We confirm availability, lead time and any documentation or verification scope.</p></div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="mono text-[11px] text-muted tracking-widest mt-1">03</div>
+                                <div><div class="text-[14px] font-semibold text-ink">You receive a quote</div><p class="mt-1 text-[12.5px] text-ink2 leading-[1.6]">A formal quote by email, typically within one business day.</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-md border border-line bg-white p-5">
+                        <div class="caption">CONTACT</div>
+                        <p class="mt-3 text-[13px] text-ink2 leading-[1.7]">Need help with a large BOM or a complex requirement?</p>
+                        <p class="mt-2 text-[13px] text-ink2 leading-[1.7]"><a class="text-accent" href="mailto:peggy@unichip.hk">peggy@unichip.hk</a><br><a class="text-accent" href="tel:+85263624234">+852 6362 4234</a></p>
+                        <p class="mt-3 text-[12px] text-muted leading-[1.6]">First response within 4 business hours; formal quote within 1 business day.</p>
+                    </div>
+                    <div class="rounded-md border border-line bg-white p-5">
+                        <div class="caption">CONFIDENTIALITY</div>
+                        <p class="mt-3 text-[12.5px] text-ink2 leading-[1.65]">Every BOM is treated as confidential and is only shared with our sourcing team. NDA available before review on request.</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<section class="relative bg-ink text-white overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 pcb-grid-dark"></div>
+    <div class="mx-auto max-w-content px-6 md:px-10 relative py-14 md:py-16">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+                <div class="flex items-center gap-2 text-white/60"><span class="inline-block h-px w-6 bg-white/30"></span><span class="monocap">LARGE BOM?</span></div>
+                <h2 class="mt-3 font-semibold tracking-tightest text-[26px] md:text-[34px] leading-[1.1]">Have a complex or multi-line BOM?</h2>
+                <p class="mt-3 text-[15px] text-white/70 max-w-xl">Email the file or use the full form above. We will confirm the review scope and documentation before quoting.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="mailto:peggy@unichip.hk" class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-12 px-6 text-[15px] bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/50">Email sourcing team</a>
+                <a href="/verification" class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-12 px-6 text-[15px] bg-transparent hover:bg-white/10 text-white border border-white/25 hover:border-white/50">Verification process</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

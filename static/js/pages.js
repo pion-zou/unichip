@@ -351,11 +351,80 @@
         });
     }
 
+    /* ---------------------------------------------------------------------
+       Full RFQ form with BOM upload
+       --------------------------------------------------------------------- */
+    function initFullRfq() {
+        var form = document.getElementById('full-rfq-form');
+        if (!form) return;
+        var status = document.getElementById('full-rfq-status');
+        var submit = form.querySelector('button[type="submit"]');
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            var mpnField = form.querySelector('[name="mpn"]');
+            var bomField = form.querySelector('[name="bom"]');
+            var mpn = mpnField ? mpnField.value.trim() : '';
+            var hasBom = !!(bomField && bomField.files && bomField.files.length);
+
+            if (!mpn && !hasBom) {
+                if (status) {
+                    status.className = 'mt-3 text-[13.5px] text-err';
+                    status.textContent = 'Please enter a part number or upload a BOM.';
+                }
+                return;
+            }
+            if (!form.reportValidity()) return;
+
+            if (submit) submit.disabled = true;
+            if (status) {
+                status.className = 'mt-3 text-[13.5px] text-ink2';
+                status.textContent = 'Sending your request…';
+            }
+
+            fetch('/api/quote', {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'Accept': 'application/json' }
+            }).then(function (response) {
+                return response.json().then(function (body) {
+                    return { ok: response.ok, body: body };
+                }).catch(function () {
+                    return { ok: false, body: { error: 'The server returned an unexpected response. Please try again.' } };
+                });
+            }).then(function (result) {
+                if (result.ok && result.body && result.body.ok) {
+                    if (status) {
+                        status.className = 'mt-3 text-[13.5px] text-ok';
+                        status.textContent = 'Thank you. Your reference is ' + result.body.reference + '. We will reply by email.';
+                    }
+                    form.reset();
+                } else {
+                    if (status) {
+                        status.className = 'mt-3 text-[13.5px] text-err';
+                        status.textContent = (result.body && result.body.error)
+                            ? result.body.error
+                            : 'Could not submit the request. Please try again.';
+                    }
+                }
+            }).catch(function () {
+                if (status) {
+                    status.className = 'mt-3 text-[13.5px] text-err';
+                    status.textContent = 'Network error. Please check your connection and try again.';
+                }
+            }).finally(function () {
+                if (submit) submit.disabled = false;
+            });
+        });
+    }
+
     function init() {
         initFaq();
         initStepDetail();
         initManufacturerFilters();
         initQuoteButtons();
+        initFullRfq();
     }
 
     if (document.readyState === 'loading') {

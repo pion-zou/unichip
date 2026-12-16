@@ -78,6 +78,18 @@
                 <td style="padding:2px 0;color:#222222;">{{ quote.message }}</td>
               </tr>
               {% endif %}
+              {% if quote.boms %}
+              <tr>
+                <td align="right" valign="top" style="padding:2px 12px 2px 0;color:#6b7480;white-space:nowrap;">BOM:</td>
+                <td style="padding:2px 0;color:#222222;">
+                  {% for bom in quote.boms %}
+                  {{ bom.filename }} ({{ (bom.size or 0)|filesizeformat }}){% if not loop.last %}, {% endif %}
+                  {% endfor %}
+                  <br>
+                  <span style="color:#6b7480;">Sign in to the <a href="{{ url_for('admin_dashboard', _external=True) }}" style="color:#123F7A;text-decoration:none;">admin</a> to download the BOM.</span>
+                </td>
+              </tr>
+              {% endif %}
             </table>
 
             <div style="height:1px;background:#dfe4ea;margin:26px 0 14px 0;font-size:0;line-height:0;">&nbsp;</div>

@@ -50,6 +50,12 @@
               </tr>
             </table>
 
+            {% if quote.boms %}
+            <p style="margin:0 0 18px 0;font-size:14px;line-height:1.7;color:#222222;">
+              BOM received: {% for bom in quote.boms %}{{ bom.filename }}{% if not loop.last %}, {% endif %}{% endfor %}. We will review it together with your request.
+            </p>
+            {% endif %}
+
             <p style="margin:0 0 16px 0;font-size:14px;line-height:1.7;color:#222222;">
               Our sourcing team is checking availability and pricing and will reply to this email.
             </p>

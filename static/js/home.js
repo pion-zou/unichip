@@ -576,7 +576,7 @@
             } else if (label === 'Full form & BOM upload') {
                 button.addEventListener('click', function (event) {
                     event.preventDefault();
-                    window.location.href = '/contact';
+                    window.location.href = '/quote';
                 });
             }
         });
