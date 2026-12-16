@@ -169,6 +169,18 @@
                         {{ _('View datasheet') }}
                     </a>
                     {% endif %}
+                    {% if current_customer %}
+                    <form method="post" action="{{ url_for('account_favorite_add') }}" class="d-inline-flex">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="mpn" value="{{ part.mpn if part else query }}">
+                        <input type="hidden" name="manufacturer" value="{{ part.manufacturer if part and part.manufacturer else '' }}">
+                        <input type="hidden" name="description" value="{{ part.description if part and part.description else '' }}">
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" class="btn btn-outline-secondary">Save to favorites</button>
+                    </form>
+                    {% else %}
+                    <a class="btn btn-outline-secondary" href="{{ url_for('account_login', next=request.path) }}">Sign in to save</a>
+                    {% endif %}
                 </div>
                 <p class="text-muted small mb-0">
                     {{ _('Available to quote — our sourcing team replies within one working day.') }}

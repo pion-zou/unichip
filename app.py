@@ -11,14 +11,16 @@ if current_dir not in sys.path:
 
 from datetime import datetime
 from io import BytesIO
+from urllib.parse import urlparse
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session, send_file
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from flask_wtf.csrf import CSRFProtect, CSRFError
-from wtforms import StringField, IntegerField, TextAreaField, PasswordField, EmailField, FloatField
+from wtforms import StringField, IntegerField, TextAreaField, PasswordField, EmailField, FloatField, BooleanField
 from wtforms.validators import DataRequired, Email, NumberRange
 from flask_babel import Babel, gettext as _
 from sqlalchemy.orm import deferred
+from werkzeug.security import generate_password_hash, check_password_hash
 
 import digikey  # 本项目的 Digi-Key 客户端（独立应用，与第三方无关）
 
@@ -261,6 +263,38 @@ class EmailCC(db.Model):
         }
 
 
+class Customer(db.Model):
+    """Optional customer account. Passwords are always stored as one-way hashes."""
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(255), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    company = db.Column(db.String(120))
+    phone = db.Column(db.String(40))
+    country = db.Column(db.String(80))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    favorites = db.relationship(
+        'Favorite', backref='customer', lazy='selectin', cascade='all, delete-orphan')
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+
+class Favorite(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False, index=True)
+    mpn = db.Column(db.String(120), nullable=False)
+    manufacturer = db.Column(db.String(120))
+    description = db.Column(db.String(255))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    __table_args__ = (
+        db.UniqueConstraint('customer_id', 'mpn', name='uq_favorite_customer_mpn'),
+    )
+
+
 class EmailSettingForm(FlaskForm):
     email = EmailField('接收邮件的邮箱', validators=[DataRequired(), Email()])
     cc_email = StringField('抄送邮箱（多个用逗号分隔）')
@@ -268,6 +302,27 @@ class EmailSettingForm(FlaskForm):
 
 class EmailCCForm(FlaskForm):
     email = EmailField('抄送邮箱', validators=[DataRequired(), Email()])
+
+
+class CustomerLoginForm(FlaskForm):
+    email = EmailField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Password', validators=[DataRequired()])
+    remember = BooleanField('Remember me')
+
+
+class CustomerRegisterForm(FlaskForm):
+    name = StringField('Name', validators=[DataRequired()])
+    company = StringField('Company')
+    email = EmailField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Password', validators=[DataRequired()])
+    confirm = PasswordField('Confirm password', validators=[DataRequired()])
+
+
+class CustomerProfileForm(FlaskForm):
+    name = StringField('Name', validators=[DataRequired()])
+    company = StringField('Company')
+    phone = StringField('Phone')
+    country = StringField('Country / region')
 
 
 # 应用初始化
@@ -351,6 +406,32 @@ def get_email_cc_list():
         return [cc.email for cc in cc_emails]
     except Exception:
         return []
+
+
+def _current_customer():
+    customer_id = session.get('customer_id')
+    if not customer_id:
+        return None
+    try:
+        return db.session.get(Customer, customer_id)
+    except Exception:
+        return None
+
+
+def _safe_next(target, fallback):
+    if not target:
+        return fallback
+    parsed = urlparse(target)
+    if parsed.scheme or parsed.netloc or not target.startswith('/'):
+        return fallback
+    if target.startswith('//') or target.startswith('/\\'):
+        return fallback
+    return target
+
+
+@app.context_processor
+def inject_current_customer():
+    return {'current_customer': _current_customer()}
 
 
 # ---------------------------------------------------------------- 反垃圾
@@ -865,7 +946,156 @@ def quality_control():
 @app.route('/quote')
 def quote_page():
     _mark_form_start('quote')
-    return render_template('quote.html', company_types=COMPANY_TYPES, **PAGE_META['quote'])
+    prefill_mpn = (request.args.get('mpn') or '').strip()[:120]
+    return render_template('quote.html', company_types=COMPANY_TYPES,
+                           prefill_mpn=prefill_mpn, **PAGE_META['quote'])
+
+
+# Customer accounts: sign in / register / profile / favorites
+@app.route('/account/login', methods=['GET', 'POST'])
+def account_login():
+    if session.get('customer_id'):
+        return redirect(url_for('account_home'))
+    form = CustomerLoginForm()
+    if form.validate_on_submit():
+        email = (form.email.data or '').strip().lower()
+        customer = Customer.query.filter_by(email=email).first()
+        if customer and customer.check_password(form.password.data or ''):
+            session['customer_id'] = customer.id
+            session.permanent = bool(form.remember.data)
+            flash('Signed in.', 'success')
+            return redirect(_safe_next(request.args.get('next'), url_for('account_home')))
+        flash('Email or password is incorrect.', 'danger')
+    return render_template('account_login.html', form=form, **PAGE_META['account-login'])
+
+
+@app.route('/account/register', methods=['GET', 'POST'])
+def account_register():
+    if session.get('customer_id'):
+        return redirect(url_for('account_home'))
+    form = CustomerRegisterForm()
+    if form.validate_on_submit():
+        email = (form.email.data or '').strip().lower()
+        password = form.password.data or ''
+        if Customer.query.filter_by(email=email).first():
+            flash('An account with that email already exists. Sign in instead.', 'danger')
+        elif len(password) < 8:
+            flash('Password must be at least 8 characters.', 'danger')
+        elif password != (form.confirm.data or ''):
+            flash('Passwords do not match.', 'danger')
+        else:
+            customer = Customer(
+                email=email,
+                name=(form.name.data or '').strip()[:100],
+                company=(form.company.data or '').strip()[:120],
+            )
+            customer.set_password(password)
+            db.session.add(customer)
+            db.session.commit()
+            session['customer_id'] = customer.id
+            flash('Your account is ready.', 'success')
+            return redirect(url_for('account_home'))
+    return render_template('account_register.html', form=form, **PAGE_META['account-register'])
+
+
+@app.route('/account/logout', methods=['POST'])
+def account_logout():
+    session.pop('customer_id', None)
+    session.permanent = False
+    flash('Signed out.', 'success')
+    return redirect(url_for('account_login'))
+
+
+@app.route('/account')
+def account_home():
+    if not session.get('customer_id'):
+        return redirect(url_for('account_login', next=request.path))
+    customer = _current_customer()
+    if not customer:
+        session.pop('customer_id', None)
+        return redirect(url_for('account_login'))
+    form = CustomerProfileForm(obj=customer)
+    return render_template('account.html', customer=customer, form=form, **PAGE_META['account'])
+
+
+@app.route('/account/profile', methods=['POST'])
+def account_profile():
+    if not session.get('customer_id'):
+        return redirect(url_for('account_login', next=url_for('account_home')))
+    customer = _current_customer()
+    if not customer:
+        session.pop('customer_id', None)
+        return redirect(url_for('account_login'))
+    form = CustomerProfileForm()
+    if form.validate_on_submit():
+        customer.name = (form.name.data or '').strip()[:100]
+        customer.company = (form.company.data or '').strip()[:120]
+        customer.phone = (form.phone.data or '').strip()[:40]
+        customer.country = (form.country.data or '').strip()[:80]
+        db.session.commit()
+        flash('Profile updated.', 'success')
+    else:
+        flash('Please check the profile fields.', 'danger')
+    return redirect(url_for('account_home'))
+
+
+@app.route('/account/favorites/add', methods=['POST'])
+def account_favorite_add():
+    if not session.get('customer_id'):
+        return redirect(url_for('account_login', next=_safe_next(
+            request.form.get('next'), url_for('index'))))
+    customer = _current_customer()
+    if not customer:
+        session.pop('customer_id', None)
+        return redirect(url_for('account_login'))
+    mpn = (request.form.get('mpn') or '').strip()[:120]
+    fallback = url_for('part_detail', mpn=mpn) if mpn else url_for('index')
+    if not mpn:
+        flash('Part number is required.', 'danger')
+        return redirect(_safe_next(request.form.get('next'), fallback))
+    if Favorite.query.filter_by(customer_id=customer.id, mpn=mpn).first():
+        flash('That part is already in your favorites.', 'info')
+    else:
+        db.session.add(Favorite(
+            customer_id=customer.id,
+            mpn=mpn,
+            manufacturer=(request.form.get('manufacturer') or '').strip()[:120],
+            description=(request.form.get('description') or '').strip()[:255],
+        ))
+        db.session.commit()
+        flash('Saved to favorites.', 'success')
+    return redirect(_safe_next(request.form.get('next'), fallback))
+
+
+@app.route('/account/favorites/<int:favorite_id>/remove', methods=['POST'])
+def account_favorite_remove(favorite_id):
+    if not session.get('customer_id'):
+        return redirect(url_for('account_login'))
+    customer = _current_customer()
+    if not customer:
+        session.pop('customer_id', None)
+        return redirect(url_for('account_login'))
+    favorite = Favorite.query.filter_by(id=favorite_id, customer_id=customer.id).first_or_404()
+    db.session.delete(favorite)
+    db.session.commit()
+    flash('Removed from favorites.', 'success')
+    return redirect(url_for('account_home'))
+
+
+@app.route('/account/delete', methods=['POST'])
+def account_delete():
+    if not session.get('customer_id'):
+        return redirect(url_for('account_login'))
+    customer = _current_customer()
+    if not customer:
+        session.pop('customer_id', None)
+        return redirect(url_for('account_login'))
+    db.session.delete(customer)
+    db.session.commit()
+    session.pop('customer_id', None)
+    session.permanent = False
+    flash('Your account has been deleted.', 'success')
+    return redirect(url_for('account_login'))
 
 # 4. CONTACT US 页面路由
 @app.route('/contact')
@@ -887,6 +1117,21 @@ PAGE_META = {
         'page_title': 'Request a quote — RFQ & BOM upload | UniChip Tech',
         'page_description': 'Send a part number or upload a BOM for a quotation. Our sourcing team reviews availability, lead time and documentation, typically within one business day.',
         'page_canonical': 'https://www.unichip.hk/quote',
+    },
+    'account': {
+        'page_title': 'Your account | UniChip Tech',
+        'page_description': 'Manage your UniChip profile and saved parts.',
+        'page_canonical': 'https://www.unichip.hk/account',
+    },
+    'account-login': {
+        'page_title': 'Sign in | UniChip Tech',
+        'page_description': 'Sign in to your UniChip customer account to manage saved parts.',
+        'page_canonical': 'https://www.unichip.hk/account/login',
+    },
+    'account-register': {
+        'page_title': 'Create an account | UniChip Tech',
+        'page_description': 'Create a UniChip customer account to save parts and manage your sourcing list.',
+        'page_canonical': 'https://www.unichip.hk/account/register',
     },
     'line-card': {
         'page_title': 'Line card — active, passive and connector components | UniChip Tech',
@@ -940,7 +1185,7 @@ PAGE_META = {
     },
     'privacy': {
         'page_title': 'Privacy policy | UniChip Tech',
-        'page_description': 'How UniChip Tech HK Limited handles personal data from this site, enquiries and orders. We do not sell personal data.',
+        'page_description': 'How UniChip Tech HK Limited handles personal data from this site, enquiries, accounts and orders. We do not sell personal data.',
         'page_canonical': 'https://www.unichip.hk/privacy',
     },
     'cookies': {

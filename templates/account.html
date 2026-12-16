@@ -1,0 +1,136 @@
+{% extends "uc_base.html" %}
+{% block content %}
+<section class="relative border-b border-line bg-white overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 pcb-grid opacity-60"></div>
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white"></div>
+    <div class="mx-auto max-w-content px-6 md:px-10 relative pt-10 md:pt-12 pb-12 md:pb-14">
+        <div class="mb-6">
+            <nav aria-label="Breadcrumb">
+                <ol class="flex items-center gap-1.5 text-[12px] text-muted mono min-w-0">
+                    <li class="flex items-center gap-1.5 shrink-0"><a class="hover:text-ink" href="/">HOME</a></li>
+                    <li class="flex items-center gap-1.5 shrink-0">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60 shrink-0" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
+                        <span class="text-ink truncate" aria-current="page">ACCOUNT</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+                <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">ACCOUNT</span></div>
+                <h1 class="mt-4 font-semibold tracking-tightest text-[36px] md:text-[48px] leading-[1.05] text-ink">Your account.</h1>
+                <p class="mt-4 text-[17px] leading-[1.55] text-ink2 max-w-2xl">Manage your profile and the parts you have saved. Signed in as <span class="text-ink font-medium">{{ customer.email }}</span>.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-11 px-5 text-[14.5px] bg-accent hover:bg-[#174e9c] active:bg-[#143f7d] text-white border border-accent shadow-[0_1px_0_rgba(0,0,0,0.06)]" href="/quote">Request a quote</a>
+                <a class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-11 px-5 text-[14.5px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2" href="/categories">Browse categories</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="border-b border-line bg-surface/60">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-14 md:py-16">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+            {% for category, message in messages %}
+            <div class="rounded-[5px] border px-3 py-2 text-[13px] leading-[1.55] border-line bg-white {{ 'text-err' if category == 'danger' else 'text-ink2' }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5">
+                <div class="rounded-md border border-line bg-white p-5 md:p-6">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <div class="caption">PROFILE</div>
+                        <div class="text-[11.5px] text-muted mono">MEMBER SINCE {{ customer.created_at.strftime('%Y-%m-%d') if customer.created_at else '—' }}</div>
+                    </div>
+                    <form class="mt-4" method="post" action="{{ url_for('account_profile') }}">
+                        {{ form.hidden_tag() }}
+                        <div class="space-y-4">
+                            <label class="block">
+                                <div class="mb-1.5 text-[12.5px] font-medium text-ink">Name <span class="text-err">*</span></div>
+                                {{ form.name(class_="uc-field", autocomplete="name") }}
+                                {% if form.name.errors %}<p class="mt-1 text-[12px] text-err">{{ form.name.errors[0] }}</p>{% endif %}
+                            </label>
+                            <label class="block">
+                                <div class="mb-1.5 text-[12.5px] font-medium text-ink">Company</div>
+                                {{ form.company(class_="uc-field", autocomplete="organization") }}
+                            </label>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <label class="block">
+                                    <div class="mb-1.5 text-[12.5px] font-medium text-ink">Phone</div>
+                                    {{ form.phone(class_="uc-field", autocomplete="tel") }}
+                                </label>
+                                <label class="block">
+                                    <div class="mb-1.5 text-[12.5px] font-medium text-ink">Country / region</div>
+                                    {{ form.country(class_="uc-field", autocomplete="country-name") }}
+                                </label>
+                            </div>
+                            <label class="block">
+                                <div class="mb-1.5 text-[12.5px] font-medium text-ink">Email</div>
+                                <input class="uc-field" type="email" value="{{ customer.email }}" disabled>
+                                <p class="mt-1 text-[11.5px] text-muted">Email is used to sign in. Contact us if you need to change it.</p>
+                            </label>
+                        </div>
+                        <button type="submit" class="mt-5 inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-11 px-5 text-[14px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#2563EB]">Save profile</button>
+                    </form>
+
+                    <div class="mt-6 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-3">
+                        <form method="post" action="{{ url_for('account_logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-9 px-3.5 text-[13px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2">Sign out</button>
+                        </form>
+                        <form method="post" action="{{ url_for('account_delete') }}" onsubmit="return confirm('Delete your account and saved parts? This cannot be undone.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="text-[12.5px] text-err hover:underline">Delete account</button>
+                        </form>
+                    </div>
+                    <p class="mt-3 text-[11.5px] text-muted leading-[1.55]">Deleting your account removes your profile and saved parts. Quote and contact records remain for our business and legal records.</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="rounded-md border border-line bg-white p-5 md:p-6">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <div class="caption">SAVED PARTS</div>
+                        <div class="text-[11.5px] text-muted mono">{{ customer.favorites|length }} SAVED</div>
+                    </div>
+                    {% if customer.favorites %}
+                    <div class="mt-4 space-y-3">
+                        {% for favorite in customer.favorites %}
+                        <div class="rounded-md border border-line bg-white p-4">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <a class="text-[15px] font-semibold text-ink hover:text-accent break-all" href="{{ url_for('part_detail', mpn=favorite.mpn) }}">{{ favorite.mpn }}</a>
+                                    <div class="mt-1 text-[12.5px] text-muted">{{ favorite.manufacturer or 'Manufacturer not set' }}</div>
+                                    {% if favorite.description %}<p class="mt-2 text-[13px] text-ink2 leading-[1.6]">{{ favorite.description }}</p>{% endif %}
+                                </div>
+                                <div class="flex flex-wrap gap-2 shrink-0">
+                                    <a class="inline-flex items-center justify-center gap-1.5 rounded-[6px] font-medium transition-colors duration-150 h-9 px-3.5 text-[13px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#2563EB]" href="{{ url_for('quote_page', mpn=favorite.mpn) }}">Quote</a>
+                                    <form method="post" action="{{ url_for('account_favorite_remove', favorite_id=favorite.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-[6px] font-medium transition-colors duration-150 h-9 px-3.5 text-[13px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2">Remove</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-[11px] text-muted mono">SAVED {{ favorite.created_at.strftime('%Y-%m-%d') if favorite.created_at else '' }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="mt-5 rounded-md border border-line bg-surface/60 p-5 text-center">
+                        <p class="text-[14px] text-ink2 leading-[1.65]">No saved parts yet. Search for a part and open its page to add it to your list.</p>
+                        <button type="button" data-search-open class="mt-4 inline-flex items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-10 px-4 text-[13.5px] bg-white hover:bg-surface text-ink border border-line hover:border-ink2">Search MPN</button>
+                    </div>
+                    {% endif %}
+                </div>
+                <p class="mt-3 text-[11.5px] text-muted leading-[1.55]">Saved parts are visible only to you. We do not share your saved list with third parties. See our <a class="text-accent" href="/privacy">privacy policy</a>.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

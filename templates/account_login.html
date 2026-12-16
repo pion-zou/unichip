@@ -1,0 +1,66 @@
+{% extends "uc_base.html" %}
+{% block content %}
+<section class="relative border-b border-line bg-white overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-0 pcb-grid opacity-60"></div>
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white"></div>
+    <div class="mx-auto max-w-content px-6 md:px-10 relative pt-10 md:pt-12 pb-12 md:pb-14">
+        <div class="mb-6">
+            <nav aria-label="Breadcrumb">
+                <ol class="flex items-center gap-1.5 text-[12px] text-muted mono min-w-0">
+                    <li class="flex items-center gap-1.5 shrink-0"><a class="hover:text-ink" href="/">HOME</a></li>
+                    <li class="flex items-center gap-1.5 shrink-0">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60 shrink-0" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
+                        <span class="text-ink truncate" aria-current="page">SIGN IN</span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+        <div class="flex items-center gap-2 text-muted"><span class="inline-block h-px w-6 bg-line"></span><span class="monocap">ACCOUNT</span></div>
+        <h1 class="mt-4 font-semibold tracking-tightest text-[36px] md:text-[48px] leading-[1.05] text-ink">Sign in.</h1>
+        <p class="mt-4 text-[17px] leading-[1.55] text-ink2 max-w-2xl">Sign in to manage your profile and saved parts.</p>
+    </div>
+</section>
+
+<section class="border-b border-line bg-surface/60">
+    <div class="mx-auto max-w-content px-6 md:px-10 py-14 md:py-16">
+        <div class="mx-auto max-w-md rounded-md border border-line bg-white p-6 md:p-8">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="mb-5 space-y-2">
+                {% for category, message in messages %}
+                <div class="rounded-[5px] border px-3 py-2 text-[13px] leading-[1.55] border-line bg-surface {{ 'text-err' if category == 'danger' else 'text-ink2' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form method="post" action="">
+                {{ form.hidden_tag() }}
+                <div class="space-y-4">
+                    <label class="block">
+                        <div class="mb-1.5 text-[12.5px] font-medium text-ink">Email <span class="text-err">*</span></div>
+                        {{ form.email(class_="uc-field", placeholder="you@company.com", autocomplete="email") }}
+                        {% if form.email.errors %}<p class="mt-1 text-[12px] text-err">{{ form.email.errors[0] }}</p>{% endif %}
+                    </label>
+                    <label class="block">
+                        <div class="mb-1.5 text-[12.5px] font-medium text-ink">Password <span class="text-err">*</span></div>
+                        {{ form.password(class_="uc-field", autocomplete="current-password") }}
+                        {% if form.password.errors %}<p class="mt-1 text-[12px] text-err">{{ form.password.errors[0] }}</p>{% endif %}
+                    </label>
+                </div>
+                <div class="mt-4 flex items-center justify-between gap-4">
+                    <label class="inline-flex items-center gap-2 text-[13px] text-ink2">
+                        {{ form.remember() }} <span>Remember me</span>
+                    </label>
+                    <a class="text-[12.5px] text-accent hover:underline" href="/account/register">Create an account</a>
+                </div>
+                <button type="submit" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[6px] font-medium transition-colors duration-150 h-12 px-6 text-[15px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#2563EB]">Sign in</button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-line text-[12.5px] text-muted leading-[1.6]">
+                Need help? Email <a class="text-accent" href="mailto:peggy@unichip.hk">peggy@unichip.hk</a>. By signing in you agree to our <a class="text-accent" href="/terms">terms</a> and <a class="text-accent" href="/privacy">privacy policy</a>.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

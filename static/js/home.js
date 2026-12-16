@@ -131,6 +131,11 @@
         companyTitle.textContent = 'Company';
         company.appendChild(companyTitle);
 
+        var account = document.createElement('a');
+        account.href = '/account';
+        account.textContent = 'Account';
+        company.appendChild(account);
+
         var contact = document.createElement('a');
         contact.href = '/contact';
         contact.textContent = 'Contact';
