@@ -9,7 +9,7 @@
     <meta name="description" content="{{ page_description|default('Independent distributor of obsolete, allocated and hard-to-find electronic components. Original parts sourced to order, with in-house visual inspection and documentation on every order. Third-party testing and certification on request.') }}" />
     <link rel="canonical" href="{{ page_canonical|default('https://www.unichip.hk/') }}" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}?v=20261216-1" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="UniChip Tech" />
     <meta property="og:title" content="{{ page_title|default('UniChip Tech — Customer First is our only way to do business') }}" />
@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=20261215-1" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home-custom.css') }}?v=20261216-2" />
-    {% if preview_theme == 'green' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home-green.css') }}?v=20261216-1" />{% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home-green.css') }}?v=20261216-2" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -43,7 +43,7 @@
     </script>
   
   </head>
-  <body class="{% if preview_theme == 'green' %}theme-green{% endif %}">
+  <body class="theme-green">
 
 
     <div id="root"><div class="min-h-screen">

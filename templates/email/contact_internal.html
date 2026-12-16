@@ -15,7 +15,7 @@
         <tr>
           <td style="padding:32px 36px 28px 36px;">
 
-            <h1 style="margin:0 0 4px 0;font-size:22px;line-height:1.3;font-weight:600;color:#123F7A;font-family:Arial,Helvetica,sans-serif;">
+            <h1 style="margin:0 0 4px 0;font-size:22px;line-height:1.3;font-weight:600;color:#1F6F54;font-family:Arial,Helvetica,sans-serif;">
               New Contact Message
               <span style="font-weight:400;font-size:15px;color:#8a94a0;">(sent via unichip web)</span>
             </h1>
@@ -26,7 +26,7 @@
             </p>
             <p style="margin:0 0 24px 0;font-size:14px;line-height:1.7;color:#222222;">
               Please contact
-              <a href="mailto:{{ contact.email }}" style="color:#123F7A;text-decoration:none;">{{ contact.email }}</a>
+              <a href="mailto:{{ contact.email }}" style="color:#1F6F54;text-decoration:none;">{{ contact.email }}</a>
               to respond to this enquiry. Your message is below:
             </p>
 
@@ -50,14 +50,14 @@
             <p style="margin:22px 0 8px 0;font-size:12px;font-weight:600;color:#6b7480;letter-spacing:0.04em;text-transform:uppercase;">
               Message
             </p>
-            <div style="padding:14px 16px;background:#f7f9fb;border-left:3px solid #123F7A;font-size:14px;line-height:1.7;color:#222222;">
+            <div style="padding:14px 16px;background:#F4F8F6;border-left:3px solid #1F6F54;font-size:14px;line-height:1.7;color:#222222;">
               {{ (contact.message or '—')|replace('\n', '<br>')|safe }}
             </div>
 
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;line-height:1.8;margin-top:22px;">
               <tr>
                 <td align="right" valign="top" style="padding:2px 12px 2px 0;color:#6b7480;white-space:nowrap;">Email Address:</td>
-                <td style="padding:2px 0;"><a href="mailto:{{ contact.email }}" style="color:#123F7A;text-decoration:none;">{{ contact.email }}</a></td>
+                <td style="padding:2px 0;"><a href="mailto:{{ contact.email }}" style="color:#1F6F54;text-decoration:none;">{{ contact.email }}</a></td>
               </tr>
               <tr>
                 <td align="right" valign="top" style="padding:2px 12px 2px 0;color:#6b7480;white-space:nowrap;">Name:</td>

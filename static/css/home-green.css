@@ -95,3 +95,19 @@
 .theme-green .uc-nav-dropdown-card { box-shadow: 0 14px 34px -16px rgba(10, 20, 16, .3); }
 .theme-green .uc-field { border-color: #D8E4DE; }
 .theme-green .uc-field:focus { border-color: #1F6F54; box-shadow: 0 0 0 3px rgba(31, 111, 84, .12); }
+
+/* Inner-page accent variants. */
+.theme-green .hover\:text-accent:hover { color: #1F6F54 !important; }
+.theme-green .group:hover .group-hover\:text-accent { color: #1F6F54 !important; }
+.theme-green .group:hover .group-hover\:text-ink { color: #0A1410 !important; }
+.theme-green [class~="focus:border-accent"]:focus { border-color: #1F6F54 !important; }
+.theme-green [class*="focus:ring-accent/25"]:focus { --tw-ring-color: rgb(31 111 84 / .25) !important; }
+.theme-green [class*="ring-accent/20"] { --tw-ring-color: rgb(31 111 84 / .2) !important; }
+
+/* Logistics map SVG (homepage and /logistics). */
+.theme-green [class*="bg-surface/40"] { background-color: rgba(244, 248, 246, .4) !important; }
+.theme-green svg[aria-label="Global logistics map"] pattern#dots circle { fill: #0A1410 !important; }
+.theme-green svg[aria-label="Global logistics map"] pattern#dots-active circle { fill: #1F6F54 !important; }
+.theme-green svg[aria-label="Global logistics map"] line { stroke: #0A1410 !important; }
+.theme-green svg[aria-label="Global logistics map"] > g circle { fill: #0A1410 !important; }
+.theme-green svg[aria-label="Global logistics map"] text[fill="#0A1428"] { fill: #0A1410 !important; }
