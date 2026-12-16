@@ -946,7 +946,9 @@ def index():
     search_form = SearchForm()
     contact_form = ContactForm()
     _mark_form_start('quote')
-    return render_template('index.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
+    preview_theme = 'green' if request.args.get('theme') == 'green' else ''
+    return render_template('index.html', search_form=search_form, contact_form=contact_form,
+                           get_locale=get_locale, preview_theme=preview_theme)
 
 # 在app.py现有路由后添加以下代码
 # 1. ABOUT US 页面路由

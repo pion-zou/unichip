@@ -21,6 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=20261215-1" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home-custom.css') }}?v=20261216-2" />
+    {% if preview_theme == 'green' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home-green.css') }}?v=20261216-1" />{% endif %}
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -42,7 +43,7 @@
     </script>
   
   </head>
-  <body>
+  <body class="{% if preview_theme == 'green' %}theme-green{% endif %}">
 
 
     <div id="root"><div class="min-h-screen">

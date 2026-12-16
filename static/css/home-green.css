@@ -1,0 +1,97 @@
+/* Homepage theme preview: Deep Pine + near-black ink.
+   Loaded only for /?theme=green. The default site stays on the blue theme. */
+
+.theme-green .bg-accent { background-color: #1F6F54 !important; }
+.theme-green .border-accent { border-color: #1F6F54 !important; }
+.theme-green .text-accent { color: #1F6F54 !important; }
+.theme-green .bg-accent2 { background-color: #3FA37E !important; }
+.theme-green .border-accent2 { border-color: #3FA37E !important; }
+.theme-green .text-accent2 { color: #3FA37E !important; }
+
+.theme-green .bg-ink { background-color: #0A1410 !important; }
+.theme-green .bg-trust { background-color: #0C1E17 !important; }
+.theme-green .text-trust { color: #0F3D2E !important; }
+.theme-green .border-ink { border-color: #0A1410 !important; }
+.theme-green .text-ink { color: #0A1410 !important; }
+.theme-green [class*="hover:text-ink"]:hover { color: #0A1410 !important; }
+
+.theme-green [class*="bg-ink/15"] { background-color: rgba(10, 20, 16, .15) !important; }
+.theme-green [class*="bg-ink/50"] { background-color: rgba(10, 20, 16, .5) !important; }
+.theme-green [class*="bg-ink/55"] { background-color: rgba(10, 20, 16, .55) !important; }
+.theme-green [class*="bg-ink/60"] { background-color: rgba(10, 20, 16, .6) !important; }
+.theme-green [class*="bg-trust2/40"] { background-color: rgba(18, 63, 51, .4) !important; }
+
+.theme-green .bg-surface { background-color: #F4F8F6 !important; }
+.theme-green [class*="bg-surface/60"] { background-color: rgba(244, 248, 246, .6) !important; }
+.theme-green [class*="bg-surface/80"] { background-color: rgba(244, 248, 246, .8) !important; }
+.theme-green .border-line { border-color: #D8E4DE !important; }
+.theme-green .bg-line { background-color: #D8E4DE !important; }
+.theme-green .hairline { border-color: #D8E4DE !important; }
+
+/* Buttons hardcoded with the old blue. */
+.theme-green [class*="bg-[#2563EB]"] { background-color: #1F6F54 !important; }
+.theme-green [class*="border-[#2563EB]"] { border-color: #1F6F54 !important; }
+.theme-green [class*="hover:bg-[#1D4ED8]"]:hover { background-color: #185743 !important; }
+.theme-green [class*="hover:bg-[#174e9c]"]:hover { background-color: #185743 !important; border-color: #185743 !important; }
+.theme-green [class*="active:bg-[#143f7d]"]:active { background-color: #124533 !important; }
+
+/* Focus states from the quick RFQ form. */
+.theme-green [class*="focus:border-accent2"]:focus { border-color: #3FA37E !important; }
+.theme-green [class*="focus:ring-accent2/40"]:focus { --tw-ring-color: rgb(63 163 126 / .4) !important; }
+
+/* Decorative inline glows. */
+.theme-green [style*="rgba(30,95,191"] {
+    background: radial-gradient(closest-side, rgba(15, 61, 46, .12), transparent 70%) !important;
+}
+.theme-green [style*="rgba(59,130,246"] {
+    background: radial-gradient(closest-side, rgba(63, 163, 126, .18), transparent 70%) !important;
+}
+.theme-green [style*="rgba(0,184,212"] {
+    background: radial-gradient(closest-side, rgba(63, 163, 126, .14), transparent 70%) !important;
+}
+
+/* Grid, selection and keyboard focus. */
+.theme-green .pcb-grid {
+    background-image:
+        linear-gradient(to right, rgba(10, 20, 16, .05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(10, 20, 16, .05) 1px, transparent 1px);
+}
+.theme-green :focus-visible { outline-color: #1F6F54 !important; }
+.theme-green ::selection { background: #CFE0D8; color: #0A1410; }
+
+/* Inline header and footer marks. */
+.theme-green header svg rect[stroke="#0B1F3A"] { stroke: #0A1410 !important; }
+.theme-green header svg rect[fill="#0B1F3A"] { fill: #0A1410 !important; }
+.theme-green header svg path[stroke="#0B1F3A"] { stroke: #0A1410 !important; }
+.theme-green header svg path[stroke="#1E5FBF"] { stroke: #1F6F54 !important; }
+.theme-green header a span[style*="color:#0B1F3A"] { color: #0A1410 !important; }
+.theme-green footer svg path[stroke="#3B82F6"] { stroke: #3FA37E !important; }
+
+/* Shared header/search/cookie/mobile primitives. */
+.theme-green .uc-nav-dropdown-card a:hover { color: #0A1410; }
+.theme-green .uc-mobile-menu a,
+.theme-green .uc-mobile-menu button { color: #0A1410; }
+.theme-green .uc-mobile-menu a:hover,
+.theme-green .uc-mobile-menu button:hover { color: #1F6F54; }
+.theme-green .uc-mobile-cta { background: #1F6F54 !important; }
+.theme-green .uc-mobile-cta:hover { background: #185743 !important; }
+.theme-green .uc-btn-primary { background: #1F6F54; border-color: #1F6F54; }
+.theme-green .uc-btn-primary:hover { background: #185743; border-color: #185743; }
+.theme-green .uc-btn-secondary { color: #0A1410; }
+.theme-green .uc-btn-secondary:hover { border-color: #1F6F54; }
+.theme-green .uc-btn-text { color: #0A1410; }
+.theme-green .uc-btn-text:hover { background: #EEF5F1; }
+.theme-green .uc-icon-btn:hover { color: #0A1410; }
+.theme-green .uc-search-input { color: #0A1410; }
+.theme-green .uc-search-input:focus { border-color: #1F6F54; box-shadow: 0 0 0 3px rgba(31, 111, 84, .12); }
+.theme-green .uc-cookie-copy a { color: #1F6F54; }
+.theme-green .uc-cookie-title,
+.theme-green .uc-cookie-option-name,
+.theme-green .uc-modal-title { color: #0A1410; }
+.theme-green .uc-cookie-options input { accent-color: #1F6F54; }
+.theme-green .uc-modal-backdrop { background: rgba(10, 20, 16, .55); }
+.theme-green .uc-modal-panel { box-shadow: 0 28px 60px -24px rgba(10, 20, 16, .45); }
+.theme-green .uc-cookie-banner { box-shadow: 0 24px 55px -18px rgba(10, 20, 16, .45); }
+.theme-green .uc-nav-dropdown-card { box-shadow: 0 14px 34px -16px rgba(10, 20, 16, .3); }
+.theme-green .uc-field { border-color: #D8E4DE; }
+.theme-green .uc-field:focus { border-color: #1F6F54; box-shadow: 0 0 0 3px rgba(31, 111, 84, .12); }
