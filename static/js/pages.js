@@ -419,12 +419,80 @@
         });
     }
 
+    /* ---------------------------------------------------------------------
+       Contact form
+       --------------------------------------------------------------------- */
+    function initContactForm() {
+        var form = document.getElementById('contactForm');
+        if (!form) return;
+        var result = document.getElementById('contactResult');
+        var submit = document.getElementById('contactSubmit');
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (!form.reportValidity()) return;
+
+            var token = form.querySelector('input[name="csrf_token"]');
+            var data = {};
+            new FormData(form).forEach(function (value, key) {
+                data[key] = value;
+            });
+
+            if (submit) submit.disabled = true;
+            if (result) {
+                result.className = 'mt-3 text-[13.5px] text-ink2';
+                result.textContent = 'Sending your message…';
+            }
+
+            fetch('/contact', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token ? token.value : ''
+                },
+                body: JSON.stringify(data)
+            }).then(function (response) {
+                return response.json().then(function (body) {
+                    return { ok: response.ok, body: body };
+                }).catch(function () {
+                    return { ok: false, body: { error: 'The server returned an unexpected response. Please try again.' } };
+                });
+            }).then(function (outcome) {
+                if (outcome.ok && outcome.body && !outcome.body.error) {
+                    if (result) {
+                        result.className = 'mt-3 text-[13.5px] text-ok';
+                        result.textContent = outcome.body.message || 'Thank you. We have received your message.';
+                    }
+                    form.reset();
+                    if (window.turnstile && typeof window.turnstile.reset === 'function') {
+                        window.turnstile.reset();
+                    }
+                } else {
+                    if (result) {
+                        result.className = 'mt-3 text-[13.5px] text-err';
+                        result.textContent = (outcome.body && outcome.body.error)
+                            ? outcome.body.error
+                            : 'Could not send the message. Please try again.';
+                    }
+                }
+            }).catch(function () {
+                if (result) {
+                    result.className = 'mt-3 text-[13.5px] text-err';
+                    result.textContent = 'Network error. Please check your connection and try again.';
+                }
+            }).finally(function () {
+                if (submit) submit.disabled = false;
+            });
+        });
+    }
+
     function init() {
         initFaq();
         initStepDetail();
         initManufacturerFilters();
         initQuoteButtons();
         initFullRfq();
+        initContactForm();
     }
 
     if (document.readyState === 'loading') {

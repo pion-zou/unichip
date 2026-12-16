@@ -734,12 +734,24 @@ def part_detail(mpn):
 
     _mark_form_start('quote')
 
+    display_mpn = (part.mpn if part and getattr(part, 'mpn', None) else mpn)
+    maker = (part.manufacturer if part and getattr(part, 'manufacturer', None) else '')
+    page_title = ('%s — %s | UniChip Tech' % (display_mpn, maker)) if maker else ('%s | UniChip Tech' % display_mpn)
+    if part and getattr(part, 'description', None):
+        page_description = str(part.description)[:300]
+    else:
+        page_description = 'Request a quote for %s. Send the part number and quantity to our sourcing team.' % display_mpn
+    page_canonical = url_for('part_detail', mpn=mpn, _external=True)
+
     return render_template(
         'part.html',
         query=mpn,
         part=part,
         related=related,
         company_types=COMPANY_TYPES,
+        page_title=page_title,
+        page_description=page_description,
+        page_canonical=page_canonical,
     )
 
 
@@ -1099,11 +1111,9 @@ def account_delete():
 
 # 4. CONTACT US 页面路由
 @app.route('/contact')
-def contact_page():  # 注意：原已有/contact POST路由，这里用GET渲染页面，避免冲突
-    search_form = SearchForm()
-    contact_form = ContactForm()
+def contact_page():
     _mark_form_start('contact')
-    return render_template('contact.html', search_form=search_form, contact_form=contact_form, get_locale=get_locale)
+    return render_template('contact.html', **PAGE_META['contact'])
 
 
 # 5. CMS-style pages copied from the reference site (English only)
@@ -1117,6 +1127,11 @@ PAGE_META = {
         'page_title': 'Request a quote — RFQ & BOM upload | UniChip Tech',
         'page_description': 'Send a part number or upload a BOM for a quotation. Our sourcing team reviews availability, lead time and documentation, typically within one business day.',
         'page_canonical': 'https://www.unichip.hk/quote',
+    },
+    'contact': {
+        'page_title': 'Contact us | UniChip Tech',
+        'page_description': 'Contact UniChip Tech in Hong Kong for electronic component sourcing, quotations and documentation. Email peggy@unichip.hk or call +852 6362 4234.',
+        'page_canonical': 'https://www.unichip.hk/contact',
     },
     'account': {
         'page_title': 'Your account | UniChip Tech',
@@ -1286,7 +1301,7 @@ def contact():
     # 反垃圾：蜜罐 / 最短填写时间 / 同 IP 频率限制
     payload = request.get_json(silent=True) if request.is_json else request.form
     if not _turnstile_ok(payload or {}):
-        return jsonify({'error': '请先完成人机验证'}), 400
+        return jsonify({'error': 'Please complete the human verification.'}), 400
 
     # 可疑留言照常入库并标记，不发通知——真客户的消息绝不静默丢弃。
     suspicious = bool(payload) and _looks_like_spam(
@@ -1294,9 +1309,9 @@ def contact():
         payload.get('message'), payload.get('subject'))
 
     if _too_fast('contact'):
-        return jsonify({'error': '提交过快，请稍后重试'}), 429
+        return jsonify({'error': 'Form submitted too quickly. Please try again.'}), 429
     if _rate_exceeded('contact'):
-        return jsonify({'error': '提交过于频繁，请稍后再试'}), 429
+        return jsonify({'error': 'Too many submissions. Please try again later.'}), 429
 
     try:
         if request.is_json:
@@ -1330,7 +1345,7 @@ def contact():
 
         # 检查必要字段
         if not contact_record.name or not contact_record.email:
-            return jsonify({'error': '姓名和邮箱是必填项'}), 400
+            return jsonify({'error': 'Name and email are required.'}), 400
 
         contact_record.is_spam = suspicious
         db.session.add(contact_record)
@@ -1342,10 +1357,10 @@ def contact():
         else:
             send_contact_email(contact_record)
 
-        return jsonify({'message': '信息已提交，我们会尽快联系您'})
+        return jsonify({'message': 'Thank you. We have received your message and will reply shortly.'})
     except Exception as e:
         print(f"联系表单错误: {e}")
-        return jsonify({'message': '信息已提交，我们会尽快处理'})  # 即使出错也返回成功
+        return jsonify({'message': 'Thank you. We have received your message and will reply shortly.'})  # 即使出错也返回成功
 
 
 @app.route('/admin/login', methods=['GET', 'POST'])
