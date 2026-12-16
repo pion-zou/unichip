@@ -710,6 +710,15 @@ def send_quote_email(quote):
     return ok
 
 
+def _part_value(part, key, default=None):
+    """Read a field from either a dict or an attribute-style part object."""
+    if not part:
+        return default
+    if isinstance(part, dict):
+        return part.get(key, default)
+    return getattr(part, key, default)
+
+
 @app.route('/part/<path:mpn>')
 def part_detail(mpn):
     """料号详情页：型号、制造商、参数、相似物料，底部直接索取报价。"""
@@ -734,11 +743,12 @@ def part_detail(mpn):
 
     _mark_form_start('quote')
 
-    display_mpn = (part.mpn if part and getattr(part, 'mpn', None) else mpn)
-    maker = (part.manufacturer if part and getattr(part, 'manufacturer', None) else '')
+    display_mpn = _part_value(part, 'mpn', mpn) or mpn
+    maker = _part_value(part, 'manufacturer', '') or ''
+    description = _part_value(part, 'description', '') or ''
     page_title = ('%s — %s | UniChip Tech' % (display_mpn, maker)) if maker else ('%s | UniChip Tech' % display_mpn)
-    if part and getattr(part, 'description', None):
-        page_description = str(part.description)[:300]
+    if description:
+        page_description = str(description)[:300]
     else:
         page_description = 'Request a quote for %s. Send the part number and quantity to our sourcing team.' % display_mpn
     page_canonical = url_for('part_detail', mpn=mpn, _external=True)
