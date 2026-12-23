@@ -249,7 +249,7 @@
             code: 'IQC',
             title: 'Incoming inspection',
             blurb: 'Packaging, MSL bag, COC, lot/date code cross-check against the originating manufacturer datasheet.',
-            sample: 'Package integrity: PASS · MSL 3 desiccant intact · Lot 2417, qty 312'
+            sample: 'Package integrity: PASS · MSL 3 desiccant intact · Lot 7350455.1, qty 312'
         },
         {
             code: 'VIS',
@@ -261,13 +261,13 @@
             code: 'XRY',
             title: 'X-ray analysis',
             blurb: 'Internal die and bond-wire imaging. Detects sanded packages, wire-bond mismatches, void content.',
-            sample: 'Die size 7.1×7.0 mm matches reference · Wire bonds: 144/144 nominal'
+            sample: 'Die outline and bond pattern match reference image'
         },
         {
             code: 'DCP',
             title: 'Decapsulation',
             blurb: 'Acid/laser decap on sample units. Die markings verified against manufacturer-published die photos.',
-            sample: 'Die mark: ST H7 R5 — matches manufacturer reference image'
+            sample: 'Die mark: ADCLK948 — matches manufacturer reference image'
         },
         {
             code: 'XRF',
@@ -285,7 +285,7 @@
             code: 'COC',
             title: 'Certificate of conformance',
             blurb: 'Lot-traceable report provided on request and retained on file. Auditable and signed.',
-            sample: 'CoC #UC-2417-STM32 issued · Signed and retained on file'
+            sample: 'CoC #UC-2616-ADCLK948 issued · Signed and retained on file'
         }
     ];
 
